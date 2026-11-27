@@ -1,0 +1,41 @@
+initialize DEPLOY = false
+initialize RETURN = false
+initialize MOOS_MANUAL_OVERRIDE = true
+initialize MISSION = pending
+
+Behavior = BHV_Waypoint
+{
+  name = survey_bravo
+  pwt = 100
+  condition = DEPLOY = true
+  condition = RETURN = false
+  perpetual = false
+  endflag = RETURN = true
+  speed = 1.2
+  points = 200,-20:280,-20:240,-80:200,-20
+  repeat = 0
+  lead = 8
+  lead_damper = 1
+  lead_to_start = true
+  capture_line = true
+  capture_radius = 5
+  slip_radius = 15
+  efficiency_measure = all
+  visual_hints = vertex_color=cyan,edge_color=cyan
+}
+
+Behavior = BHV_Waypoint
+{
+  name = return_bravo
+  pwt = 100
+  condition = DEPLOY = true
+  condition = RETURN = true
+  perpetual = false
+  speed = 2
+  point = 200,-20
+  capture_radius = 2
+  slip_radius = 8
+  endflag = RETURN = false
+  endflag = DEPLOY = false
+  endflag = MISSION = complete
+}

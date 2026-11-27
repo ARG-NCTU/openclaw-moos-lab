@@ -1,0 +1,1185 @@
+"use strict";
+
+const state = {
+  refreshing: false,
+};
+
+function element(id) {
+  const value = document.getElementById(id);
+
+  if (!value) {
+    throw new Error(`找不到畫面元件：${id}`);
+  }
+
+  return value;
+}
+
+function requestId(action) {
+  let randomPart;
+
+  if (
+    globalThis.crypto
+    && typeof globalThis.crypto.randomUUID === "function"
+  ) {
+    randomPart = globalThis.crypto
+      .randomUUID()
+      .slice(0, 8);
+  } else {
+    randomPart = Math.random()
+      .toString(16)
+      .slice(2, 10);
+  }
+
+  return `${action}-${Date.now()}-${randomPart}`;
+}
+
+function findError(document) {
+  return (
+    document.error
+    || document.result?.error
+    || document.result?.service?.error
+    || document.result?.service?.data?.error
+    || "動作執行失敗"
+  );
+}
+
+async function apiAction(action, values = {}) {
+  const response = await fetch(
+    "/api/action",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        request_id: requestId(action),
+        action,
+        ...values,
+      }),
+    },
+  );
+
+  let document;
+
+  try {
+    document = await response.json();
+  } catch {
+    throw new Error(
+      "Server 沒有回傳有效 JSON"
+    );
+  }
+
+  if (!response.ok || !document.ok) {
+    throw new Error(findError(document));
+  }
+
+  return document;
+}
+
+function writeLog(message, type = "") {
+  const line = document.createElement("div");
+
+  line.className = `log-entry ${type}`;
+  line.textContent =
+    `[${new Date().toLocaleTimeString("zh-TW")}] `
+    + message;
+
+  element("activity-log").prepend(line);
+}
+
+function setApiStatus(online) {
+  const status = element("api-status");
+
+  status.classList.remove(
+    "online",
+    "offline",
+  );
+
+  status.classList.add(
+    online ? "online" : "offline",
+  );
+
+  status.textContent = online
+    ? "API 已連線"
+    : "API 離線";
+}
+
+function setText(id, value) {
+  element(id).textContent =
+    value === undefined || value === null
+      ? "—"
+      : String(value);
+}
+
+function numberValue(id) {
+  const value = Number(element(id).value);
+
+  if (!Number.isFinite(value)) {
+    throw new Error(`${id} 必須是數字`);
+  }
+
+  return value;
+}
+
+function integerValue(id) {
+  const value = numberValue(id);
+
+  if (!Number.isInteger(value)) {
+    throw new Error(`${id} 必須是整數`);
+  }
+
+  return value;
+}
+
+function readParameters() {
+  return {
+    survey_speed_alt:
+      numberValue("survey_speed_alt"),
+
+    survey_lead:
+      numberValue("survey_lead"),
+
+    survey_lead_damper:
+      numberValue("survey_lead_damper"),
+
+    survey_capture_radius:
+      numberValue("survey_capture_radius"),
+
+    survey_slip_radius:
+      numberValue("survey_slip_radius"),
+
+    return_speed:
+      numberValue("return_speed"),
+  };
+}
+
+function renderParameters(responseDocument) {
+  const data = responseDocument.data;
+  const parameters = data.parameters;
+
+  for (
+    const [name, value]
+    of Object.entries(parameters)
+  ) {
+    const input = document
+      .getElementById(name);
+
+    if (input) {
+      input.value = value;
+    }
+  }
+
+  setText(
+    "parameter-source",
+    `參數來源：${data.source}`,
+  );
+}
+
+function renderSystemStatus(document) {
+  const data = document.result.data;
+
+  setText(
+    "system-status",
+    data.status,
+  );
+
+  setText(
+    "optimizer-status",
+    data.optimizer?.status
+      || "unavailable",
+  );
+
+  const best = data.best || {};
+
+  setText(
+    "best-objective",
+    best.objective_mean,
+  );
+
+  setText(
+    "best-duration",
+    best.mission_duration_mean,
+  );
+
+  setText(
+    "best-runs",
+    best.successful_runs,
+  );
+
+  setText(
+    "best-signature",
+    best.parameter_signature,
+  );
+}
+
+function renderExperimentStatus(document) {
+  const service =
+    document.result.service.data;
+
+  setText(
+    "experiment-status",
+    service.status,
+  );
+
+  const active =
+    service.active === true;
+
+  element("single-start").disabled =
+    active;
+
+  element("repeat-start").disabled =
+    active;
+
+  element("experiment-stop").disabled =
+    !active;
+}
+
+function renderAutopilotStatus(document) {
+  const data =
+    document.result?.data || {};
+
+  setText(
+    "autopilot-status",
+    data.status || "unknown",
+  );
+}
+
+async function refreshDashboard() {
+  if (state.refreshing) {
+    return;
+  }
+
+  state.refreshing = true;
+
+  try {
+    const [
+      system,
+      experiment,
+      current,
+    ] = await Promise.all([
+      apiAction("get_status"),
+      apiAction("experiment_status"),
+      apiAction("get_current_parameters"),
+    ]);
+
+    renderSystemStatus(system);
+    renderExperimentStatus(experiment);
+    renderParameters(current);
+
+    try {
+      const autopilot =
+        await apiAction(
+          "autopilot_status"
+        );
+
+      renderAutopilotStatus(
+        autopilot
+      );
+    } catch (error) {
+      setText(
+        "autopilot-status",
+        "unavailable",
+      );
+
+      writeLog(
+        `Autopilot 狀態：${error.message}`,
+        "error",
+      );
+    }
+
+    setApiStatus(true);
+
+    writeLog(
+      "Dashboard 狀態已更新",
+      "success",
+    );
+  } catch (error) {
+    setApiStatus(false);
+
+    writeLog(
+      error.message,
+      "error",
+    );
+  } finally {
+    state.refreshing = false;
+  }
+}
+
+async function runAction(
+  action,
+  values,
+  successMessage,
+) {
+  try {
+    writeLog(`執行：${action}`);
+
+    const result =
+      await apiAction(action, values);
+
+    writeLog(
+      successMessage,
+      "success",
+    );
+
+    await refreshDashboard();
+
+    return result;
+  } catch (error) {
+    writeLog(
+      `${action}：${error.message}`,
+      "error",
+    );
+
+    window.alert(error.message);
+
+    return null;
+  }
+}
+
+function experimentSettings() {
+  return {
+    parameters: readParameters(),
+    warp: integerValue("warp"),
+    timeout: integerValue("timeout"),
+  };
+}
+
+function drawMissionPlaceholder() {
+  const canvas =
+    element("mission-view");
+
+  const context =
+    canvas.getContext("2d");
+
+  const width = canvas.width;
+  const height = canvas.height;
+
+  context.clearRect(
+    0,
+    0,
+    width,
+    height,
+  );
+
+  context.fillStyle = "#050d14";
+
+  context.fillRect(
+    0,
+    0,
+    width,
+    height,
+  );
+
+  context.strokeStyle = "#162c3a";
+  context.lineWidth = 1;
+
+  for (
+    let x = 0;
+    x <= width;
+    x += 50
+  ) {
+    context.beginPath();
+    context.moveTo(x, 0);
+    context.lineTo(x, height);
+    context.stroke();
+  }
+
+  for (
+    let y = 0;
+    y <= height;
+    y += 50
+  ) {
+    context.beginPath();
+    context.moveTo(0, y);
+    context.lineTo(width, y);
+    context.stroke();
+  }
+
+  context.fillStyle = "#8da5b6";
+  context.font =
+    "20px system-ui";
+
+  context.textAlign = "center";
+
+  context.fillText(
+    "等待 MOOS 即時位置與 waypoint 資料",
+    width / 2,
+    height / 2,
+  );
+}
+
+element(
+  "refresh-button"
+).addEventListener(
+  "click",
+  refreshDashboard,
+);
+
+element(
+  "prepare-button"
+).addEventListener(
+  "click",
+  async () => {
+    const result =
+      await runAction(
+        "prepare_parameters",
+        {
+          parameters:
+            readParameters(),
+        },
+        "參數驗證成功，candidate 已建立",
+      );
+
+    if (result) {
+      writeLog(
+        result.data.candidate_path,
+        "success",
+      );
+    }
+  },
+);
+
+element(
+  "single-start"
+).addEventListener(
+  "click",
+  () => {
+    runAction(
+      "experiment_start",
+      experimentSettings(),
+      "單次實驗已開始",
+    );
+  },
+);
+
+element(
+  "repeat-start"
+).addEventListener(
+  "click",
+  () => {
+    const repeats =
+      integerValue("repeats");
+
+    runAction(
+      "repeat_start",
+      {
+        ...experimentSettings(),
+
+        repeats,
+
+        max_failures:
+          integerValue(
+            "max-failures"
+          ),
+
+        min_repeats: repeats,
+      },
+      "重複實驗已開始",
+    );
+  },
+);
+
+element(
+  "experiment-stop"
+).addEventListener(
+  "click",
+  () => {
+    if (
+      window.confirm(
+        "確定停止目前實驗？"
+      )
+    ) {
+      runAction(
+        "experiment_stop",
+        {},
+        "目前實驗已停止",
+      );
+    }
+  },
+);
+
+element(
+  "recover-button"
+).addEventListener(
+  "click",
+  () => {
+    if (
+      window.confirm(
+        "確定執行安全復原與程序清理？"
+      )
+    ) {
+      runAction(
+        "recover",
+        {},
+        "安全復原完成",
+      );
+    }
+  },
+);
+
+element(
+  "optimizer-start"
+).addEventListener(
+  "click",
+  () => {
+    runAction(
+      "optimizer_start",
+      {
+        max_candidates:
+          integerValue(
+            "max-candidates"
+          ),
+
+        warp:
+          integerValue("warp"),
+
+        timeout:
+          integerValue("timeout"),
+      },
+      "Optimizer 已啟動",
+    );
+  },
+);
+
+element(
+  "optimizer-pause"
+).addEventListener(
+  "click",
+  () => {
+    runAction(
+      "optimizer_pause",
+      {},
+      "Optimizer 暫停請求已送出",
+    );
+  },
+);
+
+element(
+  "optimizer-resume"
+).addEventListener(
+  "click",
+  () => {
+    runAction(
+      "optimizer_resume",
+      {
+        max_candidates:
+          integerValue(
+            "max-candidates"
+          ),
+
+        warp:
+          integerValue("warp"),
+
+        timeout:
+          integerValue("timeout"),
+      },
+      "Optimizer 已繼續",
+    );
+  },
+);
+
+element(
+  "optimizer-stop"
+).addEventListener(
+  "click",
+  () => {
+    if (
+      window.confirm(
+        "確定停止 Optimizer？"
+      )
+    ) {
+      runAction(
+        "optimizer_stop",
+        {},
+        "Optimizer 停止請求已送出",
+      );
+    }
+  },
+);
+
+element(
+  "autopilot-start"
+).addEventListener(
+  "click",
+  () => {
+    runAction(
+      "autopilot_start",
+      {
+        max_cycles:
+          integerValue(
+            "max-cycles"
+          ),
+      },
+      "Autopilot 已啟動",
+    );
+  },
+);
+
+element(
+  "autopilot-pause"
+).addEventListener(
+  "click",
+  () => {
+    runAction(
+      "autopilot_pause",
+      {},
+      "Autopilot 已暫停",
+    );
+  },
+);
+
+element(
+  "autopilot-resume"
+).addEventListener(
+  "click",
+  () => {
+    runAction(
+      "autopilot_resume",
+      {},
+      "Autopilot 已繼續",
+    );
+  },
+);
+
+element(
+  "autopilot-stop"
+).addEventListener(
+  "click",
+  () => {
+    if (
+      window.confirm(
+        "確定停止 Autopilot？"
+      )
+    ) {
+      runAction(
+        "autopilot_stop",
+        {},
+        "Autopilot 已停止",
+      );
+    }
+  },
+);
+
+element(
+  "emergency-stop"
+).addEventListener(
+  "click",
+  () => {
+    const confirmation =
+      window.prompt(
+        "緊急停止所有受控程序。\n"
+        + "請輸入 EMERGENCY_STOP 確認："
+      );
+
+    if (
+      confirmation
+      === "EMERGENCY_STOP"
+    ) {
+      runAction(
+        "emergency_stop",
+        {
+          confirmation:
+            "EMERGENCY_STOP",
+        },
+        "Emergency Stop 已執行",
+      );
+    } else if (
+      confirmation !== null
+    ) {
+      window.alert(
+        "確認文字不正確，已取消"
+      );
+    }
+  },
+);
+
+async function parseNaturalCommand(command) {
+  const response = await fetch(
+    "/api/natural-language",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        command,
+      }),
+    },
+  );
+
+  let parsed;
+
+  try {
+    parsed = await response.json();
+  } catch {
+    throw new Error(
+      "自然語言 API 沒有回傳有效 JSON"
+    );
+  }
+
+  if (!response.ok || !parsed.ok) {
+    throw new Error(
+      parsed.error
+      || "自然語言解析失敗"
+    );
+  }
+
+  return parsed;
+}
+
+function naturalResultSummary(
+  action,
+  result,
+) {
+  if (
+    action
+    === "get_current_parameters"
+  ) {
+    return (
+      "目前參數："
+      + JSON.stringify(
+        result.data.parameters
+      )
+    );
+  }
+
+  if (action === "get_status") {
+    return (
+      "目前系統狀態："
+      + result.result.data.status
+    );
+  }
+
+  if (action === "get_best") {
+    const best =
+      result.result.data;
+
+    return (
+      "目前最佳 objective："
+      + (
+        best.objective_mean
+        ?? "NR"
+      )
+    );
+  }
+
+  if (
+    action
+    === "experiment_status"
+  ) {
+    return (
+      "目前實驗狀態："
+      + result.result.service.data.status
+    );
+  }
+
+  if (
+    action
+    === "autopilot_status"
+  ) {
+    return (
+      "Autopilot 狀態："
+      + (
+        result.result.data.status
+        ?? "unknown"
+      )
+    );
+  }
+
+  if (
+    action
+    === "prepare_parameters"
+  ) {
+    return (
+      "Candidate："
+      + result.data.candidate_path
+    );
+  }
+
+  return "";
+}
+
+async function handleNaturalCommand() {
+  const input =
+    element("natural-command");
+
+  const command =
+    input.value.trim();
+
+  if (!command) {
+    window.alert(
+      "請先輸入自然語言指令"
+    );
+
+    return;
+  }
+
+  writeLog(
+    `自然語言輸入：${command}`
+  );
+
+  let parsed;
+
+  try {
+    parsed =
+      await parseNaturalCommand(
+        command
+      );
+  } catch (error) {
+    writeLog(
+      `自然語言解析失敗：${error.message}`,
+      "error",
+    );
+
+    window.alert(error.message);
+    return;
+  }
+
+  writeLog(
+    `解析結果：${parsed.message}`,
+    parsed.needs_clarification
+      ? "error"
+      : "success",
+  );
+
+  if (parsed.needs_clarification) {
+    window.alert(parsed.message);
+    return;
+  }
+
+  if (!parsed.action_request) {
+    window.alert(
+      "解析結果沒有可執行的 Action"
+    );
+
+    return;
+  }
+
+  const {
+    action,
+    ...values
+  } = parsed.action_request;
+
+  if (
+    parsed.risk === "critical"
+  ) {
+    const token =
+      window.prompt(
+        "這是高風險動作。\n"
+        + "請輸入 EMERGENCY_STOP 確認："
+      );
+
+    if (
+      token !== "EMERGENCY_STOP"
+    ) {
+      writeLog(
+        "Emergency Stop 已取消"
+      );
+
+      return;
+    }
+
+    values.confirmation =
+      "EMERGENCY_STOP";
+  } else if (
+    parsed.requires_confirmation
+  ) {
+    const preview =
+      JSON.stringify(
+        parsed.action_request,
+        null,
+        2,
+      );
+
+    const accepted =
+      window.confirm(
+        `${parsed.message}\n\n`
+        + "即將執行：\n"
+        + preview
+        + "\n\n確定執行？"
+      );
+
+    if (!accepted) {
+      writeLog(
+        "使用者取消執行"
+      );
+
+      return;
+    }
+  }
+
+  const result =
+    await runAction(
+      action,
+      values,
+      `${parsed.message}，執行完成`,
+    );
+
+  if (!result) {
+    return;
+  }
+
+  if (values.parameters) {
+    for (
+      const [name, value]
+      of Object.entries(
+        values.parameters
+      )
+    ) {
+      const field =
+        document.getElementById(name);
+
+      if (field) {
+        field.value = value;
+      }
+    }
+  }
+
+  if (
+    action
+    === "prepare_parameters"
+  ) {
+    setText(
+      "parameter-source",
+      "參數來源：自然語言準備的 candidate",
+    );
+  }
+
+  if (
+    action
+    === "experiment_start"
+    && values.parameters
+  ) {
+    setText(
+      "parameter-source",
+      "參數來源：本次自然語言實驗",
+    );
+  }
+
+  const summary =
+    naturalResultSummary(
+      action,
+      result,
+    );
+
+  if (summary) {
+    writeLog(
+      summary,
+      "success",
+    );
+  }
+
+  input.value = "";
+}
+
+element(
+  "natural-send"
+).addEventListener(
+  "click",
+  handleNaturalCommand,
+);
+
+element(
+  "natural-command"
+).addEventListener(
+  "keydown",
+  (event) => {
+    if (event.key === "Enter") {
+      element(
+        "natural-send"
+      ).click();
+    }
+  },
+);
+
+drawMissionPlaceholder();
+refreshDashboard();
+
+
+// NATIVE_VIEWER_UI_V1
+
+function viewerRequestId() {
+  const randomPart = Math.random()
+    .toString(16)
+    .slice(2, 10);
+
+  return (
+    "viewer-" +
+    Date.now().toString() +
+    "-" +
+    randomPart
+  );
+}
+
+
+async function sendViewerAction(action) {
+  const response = await fetch(
+    "/api/action",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        request_id: viewerRequestId(),
+        action,
+      }),
+    }
+  );
+
+  const responseDocument = await response.json();
+
+  if (!response.ok || !responseDocument.ok) {
+    throw new Error(
+      responseDocument.error ||
+      responseDocument.result?.service?.error ||
+      responseDocument.result?.service?.data?.error ||
+      "Viewer 動作失敗"
+    );
+  }
+
+  return responseDocument;
+}
+
+
+function viewerServiceData(responseDocument) {
+  return (
+    responseDocument?.result?.service?.data ||
+    null
+  );
+}
+
+
+function renderViewer(responseDocument) {
+  const data = viewerServiceData(responseDocument);
+
+  const statusElement =
+    document.getElementById("viewer-status");
+
+  const frame =
+    document.getElementById("moos-viewer-frame");
+
+  const placeholder =
+    document.getElementById("viewer-placeholder");
+
+  if (!statusElement || !frame || !placeholder) {
+    return;
+  }
+
+  const status = data?.status || "unknown";
+  const active = data?.active === true;
+
+  statusElement.textContent = status;
+
+  if (active) {
+    placeholder.hidden = true;
+
+    const viewerUrl =
+      data.url || frame.dataset.src;
+
+    if (
+      viewerUrl &&
+      frame.getAttribute("src") !== viewerUrl
+    ) {
+      frame.setAttribute("src", viewerUrl);
+    }
+  } else {
+    frame.removeAttribute("src");
+    placeholder.hidden = false;
+
+    placeholder.textContent =
+      "Viewer 尚未啟動。請先啟動單次實驗，" +
+      "再按「開啟 Viewer」。";
+  }
+}
+
+
+async function handleViewerAction(action) {
+  const statusElement =
+    document.getElementById("viewer-status");
+
+  if (statusElement) {
+    statusElement.textContent = "處理中";
+  }
+
+  try {
+    const responseDocument =
+      await sendViewerAction(action);
+
+    renderViewer(responseDocument);
+  } catch (error) {
+    if (statusElement) {
+      statusElement.textContent = "error";
+    }
+
+    window.alert(error.message);
+  }
+}
+
+
+function setupNativeViewer() {
+  const startButton =
+    document.getElementById("viewer-start");
+
+  const restartButton =
+    document.getElementById("viewer-restart");
+
+  const stopButton =
+    document.getElementById("viewer-stop");
+
+  const fullscreenButton =
+    document.getElementById("viewer-fullscreen");
+
+  const viewerShell =
+    document.getElementById("viewer-shell");
+
+  if (
+    !startButton ||
+    !restartButton ||
+    !stopButton ||
+    !fullscreenButton ||
+    !viewerShell
+  ) {
+    return;
+  }
+
+  startButton.addEventListener(
+    "click",
+    () => handleViewerAction("viewer_start")
+  );
+
+  restartButton.addEventListener(
+    "click",
+    () => handleViewerAction("viewer_restart")
+  );
+
+  stopButton.addEventListener(
+    "click",
+    () => handleViewerAction("viewer_stop")
+  );
+
+  fullscreenButton.addEventListener(
+    "click",
+    async () => {
+      try {
+        await viewerShell.requestFullscreen();
+      } catch (error) {
+        window.alert(
+          "無法進入全螢幕：" + error.message
+        );
+      }
+    }
+  );
+
+  handleViewerAction("viewer_status");
+}
+
+
+if (document.readyState === "loading") {
+  document.addEventListener(
+    "DOMContentLoaded",
+    setupNativeViewer,
+  );
+} else {
+  setupNativeViewer();
+}

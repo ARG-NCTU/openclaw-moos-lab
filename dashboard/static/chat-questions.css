@@ -1,0 +1,13 @@
+#moos-chat-root .mc-question-tools { margin: 12px 0 6px; }
+#moos-chat-root .mc-question-tools button { padding: 5px 12px; font-size: 14px; }
+#moos-chat-root .mc-questions:empty { display: none; }
+#moos-chat-root .mc-questions h3 { margin: 12px 0; }
+#moos-chat-root .mc-question-card { margin: 12px 0; padding: 18px; background: #102f3e; border: 1px solid #68bfd0; border-radius: 10px; }
+#moos-chat-root .mc-question-card fieldset { margin: 12px 0; padding: 12px; border: 1px solid #517385; border-radius: 8px; min-width: 0; }
+#moos-chat-root .mc-question-card legend { color: #fff; font-weight: 600; white-space: pre-wrap; overflow-wrap: anywhere; }
+#moos-chat-root .mc-question-card .mc-question-option { display: flex; gap: 12px; align-items: start; padding: 10px; margin: 6px 0; background: #183d50; border-radius: 6px; cursor: pointer; }
+#moos-chat-root .mc-question-card input { flex: 0 0 auto; width: 18px; height: 18px; margin-top: 4px; }
+#moos-chat-root .mc-question-card small { display: block; color: #bbd3df; }
+#moos-chat-root .mc-question-card textarea { display: block; width: 100%; margin-top: 6px; padding: 10px; color: #edf7ff; background: #071c27; border: 1px solid #62899c; border-radius: 6px; font: inherit; }
+#moos-chat-root .mc-question-card button { margin: 5px 10px 5px 0; }
+#moos-chat-root .mc-question-transport, #moos-chat-root .mc-question-expiry { color: #f2d591; white-space: pre-wrap; }

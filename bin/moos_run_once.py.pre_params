@@ -1,0 +1,308 @@
+#!/usr/bin/env python3
+
+import argparse
+import datetime as dt
+import json
+import os
+import shutil
+import signal
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+
+LAB_ROOT = Path.home() / "openclaw-moos-lab"
+TEMPLATE_DIR = LAB_ROOT / "missions" / "s1_alpha_headless"
+RUNS_DIR = LAB_ROOT / "runs"
+
+PROCESS_PATTERN = (
+    "MOOSDB|pAntler|pMarineViewer|pHelmIvP|pMarineSim|"
+    "uSimMarineV22|pMarinePIDV22|pLogger|uProcessWatch|"
+    "pNodeReporter|pRealm|uMAC"
+)
+
+
+def now():
+    return dt.datetime.now().astimezone().isoformat(timespec="seconds")
+
+
+def save_state(path, state):
+    temp_path = path.with_suffix(".tmp")
+    temp_path.write_text(
+        json.dumps(state, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    temp_path.replace(path)
+
+
+def find_active_moos():
+    result = subprocess.run(
+        ["pgrep", "-af", PROCESS_PATTERN],
+        text=True,
+        capture_output=True,
+    )
+    if result.returncode == 0:
+        return result.stdout.strip()
+    return ""
+
+
+def run_and_log(name, command, run_dir, env, timeout):
+    log_path = run_dir / f"{name}.log"
+
+    try:
+        result = subprocess.run(
+            command,
+            cwd=run_dir,
+            env=env,
+            text=True,
+            capture_output=True,
+            timeout=timeout,
+        )
+        output = (result.stdout or "") + (result.stderr or "")
+        log_path.write_text(output, encoding="utf-8")
+        return result
+    except subprocess.TimeoutExpired as exc:
+        stdout = exc.stdout or ""
+        stderr = exc.stderr or ""
+
+        if isinstance(stdout, bytes):
+            stdout = stdout.decode("utf-8", errors="replace")
+
+        if isinstance(stderr, bytes):
+            stderr = stderr.decode("utf-8", errors="replace")
+
+        log_path.write_text(stdout + stderr, encoding="utf-8")
+        raise
+
+def process_group_exists(process_group_id):
+    try:
+        os.killpg(process_group_id, 0)
+        return True
+    except ProcessLookupError:
+        return False
+
+
+def stop_process_group(process_group_id):
+    try:
+        os.killpg(process_group_id, signal.SIGTERM)
+    except ProcessLookupError:
+        return
+
+    deadline = time.time() + 5
+
+    while time.time() < deadline:
+        if not process_group_exists(process_group_id):
+            return
+        time.sleep(0.25)
+
+    try:
+        os.killpg(process_group_id, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+
+
+def extract_summary(alog_path):
+    if alog_path is None:
+        return None
+
+    last_summary = None
+
+    for line in alog_path.read_text(
+        encoding="utf-8",
+        errors="ignore",
+    ).splitlines():
+        stripped = line.strip()
+
+        if not stripped or stripped.startswith("%"):
+            continue
+
+        fields = stripped.split()
+
+        if "SUMMARY" in fields:
+            last_summary = stripped
+
+    return last_summary
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--warp", type=int, default=10)
+    parser.add_argument("--timeout", type=int, default=180)
+    args = parser.parse_args()
+
+    if args.warp < 1:
+        print("ERROR: --warp must be at least 1", file=sys.stderr)
+        return 2
+
+    if args.timeout < 10:
+        print("ERROR: --timeout must be at least 10 seconds", file=sys.stderr)
+        return 2
+
+    active_processes = find_active_moos()
+
+    if active_processes:
+        print("ERROR: existing MOOS processes detected:", file=sys.stderr)
+        print(active_processes, file=sys.stderr)
+        return 2
+
+    alpha_moos = TEMPLATE_DIR / "alpha.moos"
+    alpha_bhv = TEMPLATE_DIR / "alpha.bhv"
+
+    if not alpha_moos.is_file() or not alpha_bhv.is_file():
+        print("ERROR: headless mission template is incomplete", file=sys.stderr)
+        return 2
+
+    run_id = dt.datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+    run_dir = RUNS_DIR / run_id
+    run_dir.mkdir(parents=True)
+
+    run_moos = run_dir / "alpha.moos"
+
+    shutil.copy2(alpha_moos, run_moos)
+    shutil.copy2(alpha_bhv, run_dir / "alpha.bhv")
+
+    moos_text = run_moos.read_text(encoding="utf-8")
+    moos_text = moos_text.replace(
+        "MOOSTimeWarp = 1",
+        f"MOOSTimeWarp = {args.warp}",
+    )
+    run_moos.write_text(moos_text, encoding="utf-8")
+    state_path = run_dir / "state.json"
+
+    state = {
+        "run_id": run_id,
+        "mission": "s1_alpha_headless",
+        "status": "starting",
+        "started_at": now(),
+        "ended_at": None,
+        "time_warp": args.warp,
+        "wall_timeout_seconds": args.timeout,
+        "server_port": 9100,
+        "run_directory": str(run_dir),
+        "pAntler_pid": None,
+        "alog": None,
+        "summary": None,
+        "error": None,
+    }
+
+    save_state(state_path, state)
+
+    env = os.environ.copy()
+    moos_bin = str(Path.home() / "moos-ivp" / "bin")
+    env["PATH"] = moos_bin + os.pathsep + env.get("PATH", "")
+
+    antler_process = None
+
+    try:
+        antler_log_path = run_dir / "pAntler.log"
+
+        with antler_log_path.open("w", encoding="utf-8") as antler_log:
+            antler_process = subprocess.Popen(
+                [
+                    "pAntler",
+                    "alpha.moos",
+                ],
+                cwd=run_dir,
+                env=env,
+                stdout=antler_log,
+                stderr=subprocess.STDOUT,
+                start_new_session=True,
+                text=True,
+            )
+
+        state["pAntler_pid"] = antler_process.pid
+        state["status"] = "waiting_for_moosdb"
+        save_state(state_path, state)
+
+        ready = run_and_log(
+            "ready",
+            [
+                "uQueryDB",
+                "alpha.moos",
+                "--condition=IVPHELM_STATE=PARK",
+                "--wait=60",
+            ],
+            run_dir,
+            env,
+            timeout=30,
+        )
+
+        if ready.returncode != 0:
+            raise RuntimeError("pHelmIvP did not become ready")
+
+        deploy = run_and_log(
+            "deploy",
+            [
+                "uPokeDB",
+                "alpha.moos",
+                "--quiet",
+                "DEPLOY=true",
+                "MOOS_MANUAL_OVERRIDE=false",
+                "RETURN=false",
+            ],
+            run_dir,
+            env,
+            timeout=20,
+        )
+
+        if deploy.returncode != 0:
+            raise RuntimeError("automatic DEPLOY failed")
+
+        state["status"] = "running"
+        state["deployed_at"] = now()
+        save_state(state_path, state)
+
+        database_wait = (args.timeout * args.warp) + 60
+
+        completed = run_and_log(
+            "completion",
+            [
+                "uQueryDB",
+                "alpha.moos",
+                "--condition=MISSION=complete",
+                f"--wait={database_wait}",
+            ],
+            run_dir,
+            env,
+            timeout=args.timeout + 10,
+        )
+
+        if completed.returncode == 0:
+            state["status"] = "complete"
+        else:
+            state["status"] = "timeout"
+            state["error"] = "MISSION=complete was not received"
+
+    except subprocess.TimeoutExpired:
+        state["status"] = "timeout"
+        state["error"] = "runner wall-clock timeout"
+
+    except Exception as exc:
+        state["status"] = "error"
+        state["error"] = str(exc)
+
+    finally:
+        if antler_process is not None:
+            time.sleep(2)
+            stop_process_group(antler_process.pid)
+
+        alog_files = sorted(run_dir.glob("MOOSLog_*/*.alog"))
+        alog_path = alog_files[-1] if alog_files else None
+
+        state["ended_at"] = now()
+        state["alog"] = str(alog_path) if alog_path else None
+        state["summary"] = extract_summary(alog_path)
+
+        save_state(state_path, state)
+
+    print(json.dumps(state, ensure_ascii=False, indent=2))
+
+    if state["status"] == "complete":
+        return 0
+
+    return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

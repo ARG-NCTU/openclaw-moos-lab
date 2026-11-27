@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "parameters": {
+    "survey_speed_alt": {
+      "type": "float",
+      "default": 1.2,
+      "minimum": 0.8,
+      "maximum": 2.0,
+      "description": "Survey alternate speed in meters per second"
+    },
+    "survey_lead": {
+      "type": "float",
+      "default": 8.0,
+      "minimum": 4.0,
+      "maximum": 15.0,
+      "description": "Waypoint lead distance"
+    },
+    "survey_lead_damper": {
+      "type": "float",
+      "default": 1.0,
+      "minimum": 0.5,
+      "maximum": 2.0,
+      "description": "Waypoint lead damping factor"
+    },
+    "survey_capture_radius": {
+      "type": "float",
+      "default": 5.0,
+      "minimum": 2.0,
+      "maximum": 8.0,
+      "description": "Survey waypoint capture radius"
+    },
+    "survey_slip_radius": {
+      "type": "float",
+      "default": 15.0,
+      "minimum": 8.0,
+      "maximum": 25.0,
+      "description": "Survey waypoint slip radius"
+    },
+    "return_speed": {
+      "type": "float",
+      "default": 2.0,
+      "minimum": 1.0,
+      "maximum": 3.0,
+      "description": "Return behavior speed"
+    }
+  },
+  "constraints": [
+    "survey_slip_radius >= survey_capture_radius"
+  ]
+}
+

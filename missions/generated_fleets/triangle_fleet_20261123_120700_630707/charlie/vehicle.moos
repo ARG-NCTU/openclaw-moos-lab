@@ -1,0 +1,129 @@
+ServerHost = 127.0.0.1
+ServerPort = 9113
+Community = charlie
+MOOSTimeWarp = 3
+LatOrigin = 43.8253
+LongOrigin = -70.3304
+
+ProcessConfig = ANTLER
+{
+MSBetweenLaunches = 100
+  Run = MOOSDB @ NewConsole = false
+  Run = pLogger @ NewConsole = false
+  Run = uSimMarineV22 @ NewConsole = false
+  Run = pMarinePIDV22 @ NewConsole = false
+  Run = pHelmIvP @ NewConsole = false
+  Run = pNodeReporter @ NewConsole = false
+  Run = pShare @ NewConsole = false
+  Run = uProcessWatch @ NewConsole = false
+}
+
+ProcessConfig = pLogger
+{
+AppTick   = 8
+  CommsTick = 8
+
+  AsyncLog = true
+
+  // For variables that are published in a bundle on their 
+  // first post, explicitly declare their logging request
+  Log = IVPHELM_LIFE_EVENT @ 0 NOSYNC
+  Log = REPORT @ 0 NOSYNC
+  Log = BHV_SETTINGS @ 0 NOSYNC
+  Log = SUMMARY @ 0 NOSYNC
+
+  LogAuxSrc = true
+  WildCardLogging = true
+  WildCardOmitPattern = *_STATUS
+  WildCardOmitPattern = DB_VARSUMMARY
+  WildCardOmitPattern = DB_RWSUMMARY
+  WildCardExclusionLog = true
+}
+
+ProcessConfig = uSimMarineV22
+{
+AppTick  	= 4
+  CommsTick	= 4
+  start_pos = x=400,y=-20,heading=90,speed=0
+  prefix        = NAV
+  turn_rate     = 95
+  thrust_map    = 0:0, 20:1, 40:2, 60:3, 80:4, 100:5
+	turn_spd_loss = 0.4
+}
+
+ProcessConfig = pMarinePIDV22
+{
+AppTick    = 20
+  CommsTick  = 20
+
+  verbose       = true
+  depth_control = false
+
+  // SIM_INSTABILITY = 20
+
+  // Yaw PID controller
+  yaw_pid_kp		 = 0.9
+  yaw_pid_kd		 = 0.3
+  yaw_pid_ki		 = 0.3
+  yaw_pid_integral_limit = 0.07
+
+  // Speed PID controller
+  speed_pid_kp		 = 1.0
+  speed_pid_kd		 = 0.0
+  speed_pid_ki		 = 0.0
+  speed_pid_integral_limit = 0.07
+
+  //MAXIMUMS
+  maxrudder    = 100
+  maxthrust    = 100
+
+  // A non-zero SPEED_FACTOR overrides use of SPEED_PID
+  // Will set DESIRED_THRUST = DESIRED_SPEED * SPEED_FACTOR
+  speed_factor = 20
+}
+
+ProcessConfig = pHelmIvP
+{
+AppTick    = 4
+  CommsTick  = 4
+  behaviors = vehicle.bhv
+  park_on_allstop = false
+  domain     = course:0:359:360
+  domain     = speed:0:4:41
+}
+
+ProcessConfig = pNodeReporter
+{
+AppTick    = 2
+  CommsTick	 = 2
+
+  platform_type   = kayak
+  platform_color = magenta
+  platform_length = 4
+}
+
+ProcessConfig = uProcessWatch
+{
+AppTick   = 4
+  CommsTick = 4
+
+  watch_all = true
+	nowatch   = uPokeDB*
+	nowatch   = uQueryDB*
+	nowatch   = uXMS*
+	nowatch   = uMAC*
+}
+
+ProcessConfig = pShare
+{
+AppTick = 4
+  CommsTick = 4
+  input = route=127.0.0.1:9213
+  output = src_name=NODE_REPORT_LOCAL,dest_name=NODE_REPORT,route=127.0.0.1:9200
+  output = src_name=VIEW_POINT,dest_name=VIEW_POINT,route=127.0.0.1:9200
+  output = src_name=VIEW_SEGLIST,dest_name=VIEW_SEGLIST,route=127.0.0.1:9200
+  output = src_name=VIEW_POLYGON,dest_name=VIEW_POLYGON,route=127.0.0.1:9200
+  output = src_name=APPCAST,dest_name=APPCAST,route=127.0.0.1:9200
+  output = src_name=MISSION,dest_name=MISSION_CHARLIE,route=127.0.0.1:9200
+}
+

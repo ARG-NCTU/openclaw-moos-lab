@@ -1,0 +1,206 @@
+{
+  "schema_version": 1,
+  "status": "stopped",
+  "action": "emergency-stop",
+  "performed_at": "2026-10-05T01:03:53+08:00",
+  "group_term_sent": false,
+  "group_kill_sent": false,
+  "before": {
+    "schema_version": 1,
+    "status": "ok",
+    "checked_at": "2026-10-05T01:03:47+08:00",
+    "controller": {
+      "pid": 2768376,
+      "active": false
+    },
+    "locks": {
+      "optimizer": false,
+      "experiment": true,
+      "batch": false
+    },
+    "lab_process_count": 12,
+    "lab_processes": [
+      {
+        "pid": 2768553,
+        "type": "controller",
+        "program": "python3",
+        "command": [
+          "/usr/bin/python3",
+          "/home/arg-4090/openclaw-moos-lab/bin/moos_experiment.py",
+          "--params",
+          "/home/arg-4090/openclaw-moos-lab/dashboard/candidates/dashboard_20261005_010306_728870_83af2cb4b851.json",
+          "--warp",
+          "5",
+          "--timeout",
+          "180"
+        ],
+        "cwd": "/home/arg-4090/openclaw-moos-lab"
+      },
+      {
+        "pid": 2768554,
+        "type": "controller",
+        "program": "python3",
+        "command": [
+          "/usr/bin/python3",
+          "/home/arg-4090/openclaw-moos-lab/bin/moos_run_once.py",
+          "--warp",
+          "5",
+          "--timeout",
+          "180",
+          "--params",
+          "/home/arg-4090/openclaw-moos-lab/dashboard/candidates/dashboard_20261005_010306_728870_83af2cb4b851.json"
+        ],
+        "cwd": "/home/arg-4090/openclaw-moos-lab"
+      },
+      {
+        "pid": 2768557,
+        "type": "moos",
+        "program": "pAntler",
+        "command": [
+          "pAntler",
+          "alpha.moos"
+        ],
+        "cwd": "/home/arg-4090/openclaw-moos-lab/runs/20261005_010306_968893"
+      },
+      {
+        "pid": 2768559,
+        "type": "moos",
+        "program": "MOOSDB",
+        "command": [
+          "MOOSDB",
+          "alpha.moos",
+          "MOOSDB"
+        ],
+        "cwd": "/home/arg-4090/openclaw-moos-lab/runs/20261005_010306_968893"
+      },
+      {
+        "pid": 2768581,
+        "type": "moos",
+        "program": "pLogger",
+        "command": [
+          "pLogger",
+          "alpha.moos",
+          "pLogger"
+        ],
+        "cwd": "/home/arg-4090/openclaw-moos-lab/runs/20261005_010306_968893"
+      },
+      {
+        "pid": 2768591,
+        "type": "moos",
+        "program": "uSimMarineV22",
+        "command": [
+          "uSimMarineV22",
+          "alpha.moos",
+          "uSimMarineV22"
+        ],
+        "cwd": "/home/arg-4090/openclaw-moos-lab/runs/20261005_010306_968893"
+      },
+      {
+        "pid": 2768601,
+        "type": "moos",
+        "program": "pMarinePIDV22",
+        "command": [
+          "pMarinePIDV22",
+          "alpha.moos",
+          "pMarinePIDV22"
+        ],
+        "cwd": "/home/arg-4090/openclaw-moos-lab/runs/20261005_010306_968893"
+      },
+      {
+        "pid": 2768611,
+        "type": "moos",
+        "program": "pHelmIvP",
+        "command": [
+          "pHelmIvP",
+          "alpha.moos",
+          "pHelmIvP"
+        ],
+        "cwd": "/home/arg-4090/openclaw-moos-lab/runs/20261005_010306_968893"
+      },
+      {
+        "pid": 2768698,
+        "type": "moos",
+        "program": "uProcessWatch",
+        "command": [
+          "uProcessWatch",
+          "alpha.moos",
+          "uProcessWatch"
+        ],
+        "cwd": "/home/arg-4090/openclaw-moos-lab/runs/20261005_010306_968893"
+      },
+      {
+        "pid": 2768719,
+        "type": "moos",
+        "program": "pNodeReporter",
+        "command": [
+          "pNodeReporter",
+          "alpha.moos",
+          "pNodeReporter"
+        ],
+        "cwd": "/home/arg-4090/openclaw-moos-lab/runs/20261005_010306_968893"
+      },
+      {
+        "pid": 2768730,
+        "type": "moos",
+        "program": "uQueryDB",
+        "command": [
+          "uQueryDB",
+          "alpha.moos",
+          "--condition=MISSION=complete",
+          "--wait=960"
+        ],
+        "cwd": "/home/arg-4090/openclaw-moos-lab/runs/20261005_010306_968893"
+      },
+      {
+        "pid": 2768738,
+        "type": "moos",
+        "program": "pRealm",
+        "command": [
+          "pRealm",
+          "alpha.moos",
+          "pRealm"
+        ],
+        "cwd": "/home/arg-4090/openclaw-moos-lab/runs/20261005_010306_968893"
+      }
+    ],
+    "safe_to_recover": false
+  },
+  "cleanup": {
+    "term_signaled": [
+      2768553,
+      2768554,
+      2768557,
+      2768559,
+      2768581,
+      2768591,
+      2768601,
+      2768611,
+      2768698,
+      2768719,
+      2768730,
+      2768738
+    ],
+    "force_killed": [
+      2768557,
+      2768581
+    ],
+    "remaining_processes": []
+  },
+  "after": {
+    "schema_version": 1,
+    "status": "ok",
+    "checked_at": "2026-10-05T01:03:53+08:00",
+    "controller": {
+      "pid": 2768376,
+      "active": false
+    },
+    "locks": {
+      "optimizer": false,
+      "experiment": false,
+      "batch": false
+    },
+    "lab_process_count": 0,
+    "lab_processes": [],
+    "safe_to_recover": true
+  }
+}

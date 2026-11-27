@@ -1,0 +1,1080 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-10-05T01:02:53+08:00",
+  "minimum_repeats_for_confirmation": 3,
+  "candidate_count": 18,
+  "leaderboard": [
+    {
+      "rank": 1,
+      "parameter_signature": "b3ab5a6ebe53",
+      "candidate_names": [
+        "auto_20261005_010209_277665_survey_lead_damper_dec"
+      ],
+      "parameters": {
+        "survey_speed_alt": 1.5,
+        "survey_lead": 8.0,
+        "survey_lead_damper": 0.75,
+        "survey_capture_radius": 5.0,
+        "survey_slip_radius": 15.0,
+        "return_speed": 2.25
+      },
+      "total_runs": 1,
+      "successful_runs": 1,
+      "failed_runs": 0,
+      "confirmed": false,
+      "metrics": {
+        "objective_value": {
+          "mean": 373.74948,
+          "standard_deviation": 0.0,
+          "minimum": 373.74948,
+          "maximum": 373.74948
+        },
+        "mission_duration_s": {
+          "mean": 357.76133,
+          "standard_deviation": 0.0,
+          "minimum": 357.76133,
+          "maximum": 357.76133
+        },
+        "survey_duration_s": {
+          "mean": 286.8,
+          "standard_deviation": 0.0,
+          "minimum": 286.8,
+          "maximum": 286.8
+        },
+        "path_distance_m": {
+          "mean": 563.373229,
+          "standard_deviation": 0.0,
+          "minimum": 563.373229,
+          "maximum": 563.373229
+        },
+        "final_position_error_m": {
+          "mean": 1.179415,
+          "standard_deviation": 0.0,
+          "minimum": 1.179415,
+          "maximum": 1.179415
+        },
+        "survey_distance_efficiency": {
+          "mean": 0.95806,
+          "standard_deviation": 0.0,
+          "minimum": 0.95806,
+          "maximum": 0.95806
+        }
+      },
+      "best_observed_run_id": "20261005_010209_354517",
+      "best_observed_objective": 373.74948
+    },
+    {
+      "rank": 2,
+      "parameter_signature": "83af2cb4b851",
+      "candidate_names": [
+        "auto_20261005_004636_616440_return_speed_inc",
+        "dashboard_20261005_005543_283715_83af2cb4b851"
+      ],
+      "parameters": {
+        "survey_speed_alt": 1.5,
+        "survey_lead": 8.0,
+        "survey_lead_damper": 1.0,
+        "survey_capture_radius": 5.0,
+        "survey_slip_radius": 15.0,
+        "return_speed": 2.25
+      },
+      "total_runs": 5,
+      "successful_runs": 5,
+      "failed_runs": 0,
+      "confirmed": true,
+      "metrics": {
+        "objective_value": {
+          "mean": 374.366424,
+          "standard_deviation": 1.48473425,
+          "minimum": 372.25539,
+          "maximum": 376.49658
+        },
+        "mission_duration_s": {
+          "mean": 358.486274,
+          "standard_deviation": 0.48964305,
+          "minimum": 357.96314,
+          "maximum": 359.08429
+        },
+        "survey_duration_s": {
+          "mean": 287.2944,
+          "standard_deviation": 0.46437425,
+          "minimum": 286.787,
+          "maximum": 287.884
+        },
+        "path_distance_m": {
+          "mean": 564.0491022,
+          "standard_deviation": 0.51470363,
+          "minimum": 563.524221,
+          "maximum": 564.673027
+        },
+        "final_position_error_m": {
+          "mean": 1.148375,
+          "standard_deviation": 0.12418599,
+          "minimum": 1.003225,
+          "maximum": 1.304239
+        },
+        "survey_distance_efficiency": {
+          "mean": 0.956036,
+          "standard_deviation": 0.00130847,
+          "minimum": 0.9543,
+          "maximum": 0.9574
+        }
+      },
+      "best_observed_run_id": "20261005_004636_699684",
+      "best_observed_objective": 372.25539
+    },
+    {
+      "rank": 3,
+      "parameter_signature": "f565f4c5dadf",
+      "candidate_names": [
+        "auto_20261005_010103_318569_survey_lead_damper_inc"
+      ],
+      "parameters": {
+        "survey_speed_alt": 1.5,
+        "survey_lead": 8.0,
+        "survey_lead_damper": 1.25,
+        "survey_capture_radius": 5.0,
+        "survey_slip_radius": 15.0,
+        "return_speed": 2.25
+      },
+      "total_runs": 1,
+      "successful_runs": 1,
+      "failed_runs": 0,
+      "confirmed": false,
+      "metrics": {
+        "objective_value": {
+          "mean": 378.35621,
+          "standard_deviation": 0.0,
+          "minimum": 378.35621,
+          "maximum": 378.35621
+        },
+        "mission_duration_s": {
+          "mean": 357.45278,
+          "standard_deviation": 0.0,
+          "minimum": 357.45278,
+          "maximum": 357.45278
+        },
+        "survey_duration_s": {
+          "mean": 286.556,
+          "standard_deviation": 0.0,
+          "minimum": 286.556,
+          "maximum": 286.556
+        },
+        "path_distance_m": {
+          "mean": 562.910323,
+          "standard_deviation": 0.0,
+          "minimum": 562.910323,
+          "maximum": 562.910323
+        },
+        "final_position_error_m": {
+          "mean": 1.668643,
+          "standard_deviation": 0.0,
+          "minimum": 1.668643,
+          "maximum": 1.668643
+        },
+        "survey_distance_efficiency": {
+          "mean": 0.95783,
+          "standard_deviation": 0.0,
+          "minimum": 0.95783,
+          "maximum": 0.95783
+        }
+      },
+      "best_observed_run_id": "20261005_010103_400191",
+      "best_observed_objective": 378.35621
+    },
+    {
+      "rank": 4,
+      "parameter_signature": "901ad644c318",
+      "candidate_names": [
+        "auto_20261005_005821_446805_survey_lead_dec"
+      ],
+      "parameters": {
+        "survey_speed_alt": 1.5,
+        "survey_lead": 7.0,
+        "survey_lead_damper": 1.0,
+        "survey_capture_radius": 5.0,
+        "survey_slip_radius": 15.0,
+        "return_speed": 2.25
+      },
+      "total_runs": 3,
+      "successful_runs": 3,
+      "failed_runs": 0,
+      "confirmed": true,
+      "metrics": {
+        "objective_value": {
+          "mean": 378.60826,
+          "standard_deviation": 4.38786055,
+          "minimum": 372.40301,
+          "maximum": 381.74457
+        },
+        "mission_duration_s": {
+          "mean": 358.50872333,
+          "standard_deviation": 0.22264782,
+          "minimum": 358.19414,
+          "maximum": 358.67768
+        },
+        "survey_duration_s": {
+          "mean": 287.41566667,
+          "standard_deviation": 0.24206657,
+          "minimum": 287.244,
+          "maximum": 287.758
+        },
+        "path_distance_m": {
+          "mean": 563.35291667,
+          "standard_deviation": 0.44490863,
+          "minimum": 562.801763,
+          "maximum": 563.891339
+        },
+        "final_position_error_m": {
+          "mean": 1.57662033,
+          "standard_deviation": 0.44818436,
+          "minimum": 0.943466,
+          "maximum": 1.918506
+        },
+        "survey_distance_efficiency": {
+          "mean": 0.95666667,
+          "standard_deviation": 0.00039203,
+          "minimum": 0.95612,
+          "maximum": 0.95702
+        }
+      },
+      "best_observed_run_id": "20261005_005821_524257",
+      "best_observed_objective": 372.40301
+    },
+    {
+      "rank": 5,
+      "parameter_signature": "b1372562f929",
+      "candidate_names": [
+        "auto_20261005_005737_234010_survey_lead_inc"
+      ],
+      "parameters": {
+        "survey_speed_alt": 1.5,
+        "survey_lead": 9.0,
+        "survey_lead_damper": 1.0,
+        "survey_capture_radius": 5.0,
+        "survey_slip_radius": 15.0,
+        "return_speed": 2.25
+      },
+      "total_runs": 1,
+      "successful_runs": 1,
+      "failed_runs": 0,
+      "confirmed": false,
+      "metrics": {
+        "objective_value": {
+          "mean": 379.15455,
+          "standard_deviation": 0.0,
+          "minimum": 379.15455,
+          "maximum": 379.15455
+        },
+        "mission_duration_s": {
+          "mean": 357.64162,
+          "standard_deviation": 0.0,
+          "minimum": 357.64162,
+          "maximum": 357.64162
+        },
+        "survey_duration_s": {
+          "mean": 286.731,
+          "standard_deviation": 0.0,
+          "minimum": 286.731,
+          "maximum": 286.731
+        },
+        "path_distance_m": {
+          "mean": 563.049504,
+          "standard_deviation": 0.0,
+          "minimum": 563.049504,
+          "maximum": 563.049504
+        },
+        "final_position_error_m": {
+          "mean": 1.719493,
+          "standard_deviation": 0.0,
+          "minimum": 1.719493,
+          "maximum": 1.719493
+        },
+        "survey_distance_efficiency": {
+          "mean": 0.95682,
+          "standard_deviation": 0.0,
+          "minimum": 0.95682,
+          "maximum": 0.95682
+        }
+      },
+      "best_observed_run_id": "20261005_005737_318313",
+      "best_observed_objective": 379.15455
+    },
+    {
+      "rank": 6,
+      "parameter_signature": "8757dab2be02",
+      "candidate_names": [
+        "auto_20261004_002142_617557_survey_lead_damper_inc"
+      ],
+      "parameters": {
+        "survey_speed_alt": 1.5,
+        "survey_lead": 8.0,
+        "survey_lead_damper": 1.25,
+        "survey_capture_radius": 5.0,
+        "survey_slip_radius": 15.0,
+        "return_speed": 2.0
+      },
+      "total_runs": 1,
+      "successful_runs": 1,
+      "failed_runs": 0,
+      "confirmed": false,
+      "metrics": {
+        "objective_value": {
+          "mean": 380.26015,
+          "standard_deviation": 0.0,
+          "minimum": 380.26015,
+          "maximum": 380.26015
+        },
+        "mission_duration_s": {
+          "mean": 365.70893,
+          "standard_deviation": 0.0,
+          "minimum": 365.70893,
+          "maximum": 365.70893
+        },
+        "survey_duration_s": {
+          "mean": 286.999,
+          "standard_deviation": 0.0,
+          "minimum": 286.999,
+          "maximum": 286.999
+        },
+        "path_distance_m": {
+          "mean": 564.103154,
+          "standard_deviation": 0.0,
+          "minimum": 564.103154,
+          "maximum": 564.103154
+        },
+        "final_position_error_m": {
+          "mean": 1.027322,
+          "standard_deviation": 0.0,
+          "minimum": 1.027322,
+          "maximum": 1.027322
+        },
+        "survey_distance_efficiency": {
+          "mean": 0.95722,
+          "standard_deviation": 0.0,
+          "minimum": 0.95722,
+          "maximum": 0.95722
+        }
+      },
+      "best_observed_run_id": "20261004_002142_699548",
+      "best_observed_objective": 380.26015
+    },
+    {
+      "rank": 7,
+      "parameter_signature": "59f5f33689db",
+      "candidate_names": [
+        "auto_20261004_002654_727836_survey_lead_damper_dec"
+      ],
+      "parameters": {
+        "survey_speed_alt": 1.5,
+        "survey_lead": 8.0,
+        "survey_lead_damper": 0.75,
+        "survey_capture_radius": 5.0,
+        "survey_slip_radius": 15.0,
+        "return_speed": 2.0
+      },
+      "total_runs": 1,
+      "successful_runs": 1,
+      "failed_runs": 0,
+      "confirmed": false,
+      "metrics": {
+        "objective_value": {
+          "mean": 381.10424,
+          "standard_deviation": 0.0,
+          "minimum": 381.10424,
+          "maximum": 381.10424
+        },
+        "mission_duration_s": {
+          "mean": 365.15727,
+          "standard_deviation": 0.0,
+          "minimum": 365.15727,
+          "maximum": 365.15727
+        },
+        "survey_duration_s": {
+          "mean": 286.467,
+          "standard_deviation": 0.0,
+          "minimum": 286.467,
+          "maximum": 286.467
+        },
+        "path_distance_m": {
+          "mean": 563.393361,
+          "standard_deviation": 0.0,
+          "minimum": 563.393361,
+          "maximum": 563.393361
+        },
+        "final_position_error_m": {
+          "mean": 1.166197,
+          "standard_deviation": 0.0,
+          "minimum": 1.166197,
+          "maximum": 1.166197
+        },
+        "survey_distance_efficiency": {
+          "mean": 0.95715,
+          "standard_deviation": 0.0,
+          "minimum": 0.95715,
+          "maximum": 0.95715
+        }
+      },
+      "best_observed_run_id": "20261004_002654_808458",
+      "best_observed_objective": 381.10424
+    },
+    {
+      "rank": 8,
+      "parameter_signature": "f4756669b89e",
+      "candidate_names": [
+        "auto_20261005_004404_465289_survey_capture_radius_dec"
+      ],
+      "parameters": {
+        "survey_speed_alt": 1.5,
+        "survey_lead": 8.0,
+        "survey_lead_damper": 1.0,
+        "survey_capture_radius": 4.5,
+        "survey_slip_radius": 15.0,
+        "return_speed": 2.0
+      },
+      "total_runs": 1,
+      "successful_runs": 1,
+      "failed_runs": 0,
+      "confirmed": false,
+      "metrics": {
+        "objective_value": {
+          "mean": 382.38431,
+          "standard_deviation": 0.0,
+          "minimum": 382.38431,
+          "maximum": 382.38431
+        },
+        "mission_duration_s": {
+          "mean": 366.223,
+          "standard_deviation": 0.0,
+          "minimum": 366.223,
+          "maximum": 366.223
+        },
+        "survey_duration_s": {
+          "mean": 287.759,
+          "standard_deviation": 0.0,
+          "minimum": 287.759,
+          "maximum": 287.759
+        },
+        "path_distance_m": {
+          "mean": 564.631802,
+          "standard_deviation": 0.0,
+          "minimum": 564.631802,
+          "maximum": 564.631802
+        },
+        "final_position_error_m": {
+          "mean": 1.201231,
+          "standard_deviation": 0.0,
+          "minimum": 1.201231,
+          "maximum": 1.201231
+        },
+        "survey_distance_efficiency": {
+          "mean": 0.95851,
+          "standard_deviation": 0.0,
+          "minimum": 0.95851,
+          "maximum": 0.95851
+        }
+      },
+      "best_observed_run_id": "20261005_004404_552533",
+      "best_observed_objective": 382.38431
+    },
+    {
+      "rank": 9,
+      "parameter_signature": "8737cd56a5e3",
+      "candidate_names": [
+        "auto_20260916_173701_711459_survey_speed_alt_inc",
+        "dashboard_20261003_200741_588415_8737cd56a5e3",
+        "dashboard_20261003_233531_047336_8737cd56a5e3",
+        "dashboard_20261003_234337_875350_8737cd56a5e3",
+        "dashboard_20261003_234911_518093_8737cd56a5e3",
+        "dashboard_20261004_001828_088911_8737cd56a5e3",
+        "dashboard_20261004_003043_728109_8737cd56a5e3",
+        "dashboard_20261005_004204_728545_8737cd56a5e3"
+      ],
+      "parameters": {
+        "survey_speed_alt": 1.5,
+        "survey_lead": 8.0,
+        "survey_lead_damper": 1.0,
+        "survey_capture_radius": 5.0,
+        "survey_slip_radius": 15.0,
+        "return_speed": 2.0
+      },
+      "total_runs": 12,
+      "successful_runs": 8,
+      "failed_runs": 4,
+      "confirmed": true,
+      "metrics": {
+        "objective_value": {
+          "mean": 382.50820625,
+          "standard_deviation": 2.65547691,
+          "minimum": 379.75662,
+          "maximum": 387.60568
+        },
+        "mission_duration_s": {
+          "mean": 365.40635625,
+          "standard_deviation": 0.5316926,
+          "minimum": 364.93116,
+          "maximum": 366.41927
+        },
+        "survey_duration_s": {
+          "mean": 286.84875,
+          "standard_deviation": 0.64757118,
+          "minimum": 286.216,
+          "maximum": 288.173
+        },
+        "path_distance_m": {
+          "mean": 563.60768812,
+          "standard_deviation": 0.5685033,
+          "minimum": 562.842714,
+          "maximum": 564.56222
+        },
+        "final_position_error_m": {
+          "mean": 1.2741475,
+          "standard_deviation": 0.22118552,
+          "minimum": 1.023034,
+          "maximum": 1.660441
+        },
+        "survey_distance_efficiency": {
+          "mean": 0.95639625,
+          "standard_deviation": 0.0012231,
+          "minimum": 0.95418,
+          "maximum": 0.95777
+        }
+      },
+      "best_observed_run_id": "20261004_001828_337500",
+      "best_observed_objective": 379.75662
+    },
+    {
+      "rank": 10,
+      "parameter_signature": "b5044fca069d",
+      "candidate_names": [
+        "auto_20261005_004449_537276_survey_slip_radius_inc"
+      ],
+      "parameters": {
+        "survey_speed_alt": 1.5,
+        "survey_lead": 8.0,
+        "survey_lead_damper": 1.0,
+        "survey_capture_radius": 5.0,
+        "survey_slip_radius": 16.0,
+        "return_speed": 2.0
+      },
+      "total_runs": 1,
+      "successful_runs": 1,
+      "failed_runs": 0,
+      "confirmed": false,
+      "metrics": {
+        "objective_value": {
+          "mean": 382.58232,
+          "standard_deviation": 0.0,
+          "minimum": 382.58232,
+          "maximum": 382.58232
+        },
+        "mission_duration_s": {
+          "mean": 365.2188,
+          "standard_deviation": 0.0,
+          "minimum": 365.2188,
+          "maximum": 365.2188
+        },
+        "survey_duration_s": {
+          "mean": 286.782,
+          "standard_deviation": 0.0,
+          "minimum": 286.782,
+          "maximum": 286.782
+        },
+        "path_distance_m": {
+          "mean": 563.46687,
+          "standard_deviation": 0.0,
+          "minimum": 563.46687,
+          "maximum": 563.46687
+        },
+        "final_position_error_m": {
+          "mean": 1.306152,
+          "standard_deviation": 0.0,
+          "minimum": 1.306152,
+          "maximum": 1.306152
+        },
+        "survey_distance_efficiency": {
+          "mean": 0.95698,
+          "standard_deviation": 0.0,
+          "minimum": 0.95698,
+          "maximum": 0.95698
+        }
+      },
+      "best_observed_run_id": "20261005_004449_618349",
+      "best_observed_objective": 382.58232
+    },
+    {
+      "rank": 11,
+      "parameter_signature": "54136a191194",
+      "candidate_names": [
+        "auto_20261005_004319_513888_survey_capture_radius_inc"
+      ],
+      "parameters": {
+        "survey_speed_alt": 1.5,
+        "survey_lead": 8.0,
+        "survey_lead_damper": 1.0,
+        "survey_capture_radius": 5.5,
+        "survey_slip_radius": 15.0,
+        "return_speed": 2.0
+      },
+      "total_runs": 1,
+      "successful_runs": 1,
+      "failed_runs": 0,
+      "confirmed": false,
+      "metrics": {
+        "objective_value": {
+          "mean": 383.44418,
+          "standard_deviation": 0.0,
+          "minimum": 383.44418,
+          "maximum": 383.44418
+        },
+        "mission_duration_s": {
+          "mean": 364.987,
+          "standard_deviation": 0.0,
+          "minimum": 364.987,
+          "maximum": 364.987
+        },
+        "survey_duration_s": {
+          "mean": 286.503,
+          "standard_deviation": 0.0,
+          "minimum": 286.503,
+          "maximum": 286.503
+        },
+        "path_distance_m": {
+          "mean": 562.949749,
+          "standard_deviation": 0.0,
+          "minimum": 562.949749,
+          "maximum": 562.949749
+        },
+        "final_position_error_m": {
+          "mean": 1.381618,
+          "standard_deviation": 0.0,
+          "minimum": 1.381618,
+          "maximum": 1.381618
+        },
+        "survey_distance_efficiency": {
+          "mean": 0.95359,
+          "standard_deviation": 0.0,
+          "minimum": 0.95359,
+          "maximum": 0.95359
+        }
+      },
+      "best_observed_run_id": "20261005_004319_596764",
+      "best_observed_objective": 383.44418
+    },
+    {
+      "rank": 12,
+      "parameter_signature": "ce6cc1ab52d1",
+      "candidate_names": [
+        "auto_20260916_192308_646721_survey_lead_dec"
+      ],
+      "parameters": {
+        "survey_speed_alt": 1.5,
+        "survey_lead": 7.0,
+        "survey_lead_damper": 1.0,
+        "survey_capture_radius": 5.0,
+        "survey_slip_radius": 15.0,
+        "return_speed": 2.0
+      },
+      "total_runs": 1,
+      "successful_runs": 1,
+      "failed_runs": 0,
+      "confirmed": false,
+      "metrics": {
+        "objective_value": {
+          "mean": 383.9639,
+          "standard_deviation": 0.0,
+          "minimum": 383.9639,
+          "maximum": 383.9639
+        },
+        "mission_duration_s": {
+          "mean": 366.48911,
+          "standard_deviation": 0.0,
+          "minimum": 366.48911,
+          "maximum": 366.48911
+        },
+        "survey_duration_s": {
+          "mean": 288.046,
+          "standard_deviation": 0.0,
+          "minimum": 288.046,
+          "maximum": 288.046
+        },
+        "path_distance_m": {
+          "mean": 564.455274,
+          "standard_deviation": 0.0,
+          "minimum": 564.455274,
+          "maximum": 564.455274
+        },
+        "final_position_error_m": {
+          "mean": 1.311779,
+          "standard_deviation": 0.0,
+          "minimum": 1.311779,
+          "maximum": 1.311779
+        },
+        "survey_distance_efficiency": {
+          "mean": 0.95643,
+          "standard_deviation": 0.0,
+          "minimum": 0.95643,
+          "maximum": 0.95643
+        }
+      },
+      "best_observed_run_id": "20260916_192308_729852",
+      "best_observed_objective": 383.9639
+    },
+    {
+      "rank": 13,
+      "parameter_signature": "3ccead23ce23",
+      "candidate_names": [
+        "auto_20261005_004534_495811_survey_slip_radius_dec"
+      ],
+      "parameters": {
+        "survey_speed_alt": 1.5,
+        "survey_lead": 8.0,
+        "survey_lead_damper": 1.0,
+        "survey_capture_radius": 5.0,
+        "survey_slip_radius": 14.0,
+        "return_speed": 2.0
+      },
+      "total_runs": 1,
+      "successful_runs": 1,
+      "failed_runs": 0,
+      "confirmed": false,
+      "metrics": {
+        "objective_value": {
+          "mean": 387.88207,
+          "standard_deviation": 0.0,
+          "minimum": 387.88207,
+          "maximum": 387.88207
+        },
+        "mission_duration_s": {
+          "mean": 364.96374,
+          "standard_deviation": 0.0,
+          "minimum": 364.96374,
+          "maximum": 364.96374
+        },
+        "survey_duration_s": {
+          "mean": 286.735,
+          "standard_deviation": 0.0,
+          "minimum": 286.735,
+          "maximum": 286.735
+        },
+        "path_distance_m": {
+          "mean": 562.93345,
+          "standard_deviation": 0.0,
+          "minimum": 562.93345,
+          "maximum": 562.93345
+        },
+        "final_position_error_m": {
+          "mean": 1.855233,
+          "standard_deviation": 0.0,
+          "minimum": 1.855233,
+          "maximum": 1.855233
+        },
+        "survey_distance_efficiency": {
+          "mean": 0.95634,
+          "standard_deviation": 0.0,
+          "minimum": 0.95634,
+          "maximum": 0.95634
+        }
+      },
+      "best_observed_run_id": "20261005_004534_577356",
+      "best_observed_objective": 387.88207
+    },
+    {
+      "rank": 14,
+      "parameter_signature": "f958fdecff6b",
+      "candidate_names": [
+        "auto_20260916_185818_437493_survey_lead_inc",
+        "dashboard_20260930_202102_542799_f958fdecff6b",
+        "dashboard_20261003_195037_541662_f958fdecff6b"
+      ],
+      "parameters": {
+        "survey_speed_alt": 1.5,
+        "survey_lead": 9.0,
+        "survey_lead_damper": 1.0,
+        "survey_capture_radius": 5.0,
+        "survey_slip_radius": 15.0,
+        "return_speed": 2.0
+      },
+      "total_runs": 3,
+      "successful_runs": 1,
+      "failed_runs": 2,
+      "confirmed": false,
+      "metrics": {
+        "objective_value": {
+          "mean": 388.20027,
+          "standard_deviation": 0.0,
+          "minimum": 388.20027,
+          "maximum": 388.20027
+        },
+        "mission_duration_s": {
+          "mean": 365.31207,
+          "standard_deviation": 0.0,
+          "minimum": 365.31207,
+          "maximum": 365.31207
+        },
+        "survey_duration_s": {
+          "mean": 287.109,
+          "standard_deviation": 0.0,
+          "minimum": 287.109,
+          "maximum": 287.109
+        },
+        "path_distance_m": {
+          "mean": 563.573694,
+          "standard_deviation": 0.0,
+          "minimum": 563.573694,
+          "maximum": 563.573694
+        },
+        "final_position_error_m": {
+          "mean": 1.85812,
+          "standard_deviation": 0.0,
+          "minimum": 1.85812,
+          "maximum": 1.85812
+        },
+        "survey_distance_efficiency": {
+          "mean": 0.95693,
+          "standard_deviation": 0.0,
+          "minimum": 0.95693,
+          "maximum": 0.95693
+        }
+      },
+      "best_observed_run_id": "20260916_185818_522653",
+      "best_observed_objective": 388.20027
+    },
+    {
+      "rank": 15,
+      "parameter_signature": "68a5497fb8cf",
+      "candidate_names": [
+        "auto_20261005_005650_696931_survey_speed_alt_dec"
+      ],
+      "parameters": {
+        "survey_speed_alt": 1.4,
+        "survey_lead": 8.0,
+        "survey_lead_damper": 1.0,
+        "survey_capture_radius": 5.0,
+        "survey_slip_radius": 15.0,
+        "return_speed": 2.25
+      },
+      "total_runs": 1,
+      "successful_runs": 1,
+      "failed_runs": 0,
+      "confirmed": false,
+      "metrics": {
+        "objective_value": {
+          "mean": 398.03633,
+          "standard_deviation": 0.0,
+          "minimum": 398.03633,
+          "maximum": 398.03633
+        },
+        "mission_duration_s": {
+          "mean": 380.73786,
+          "standard_deviation": 0.0,
+          "minimum": 380.73786,
+          "maximum": 380.73786
+        },
+        "survey_duration_s": {
+          "mean": 309.545,
+          "standard_deviation": 0.0,
+          "minimum": 309.545,
+          "maximum": 309.545
+        },
+        "path_distance_m": {
+          "mean": 564.435264,
+          "standard_deviation": 0.0,
+          "minimum": 564.435264,
+          "maximum": 564.435264
+        },
+        "final_position_error_m": {
+          "mean": 1.279247,
+          "standard_deviation": 0.0,
+          "minimum": 1.279247,
+          "maximum": 1.279247
+        },
+        "survey_distance_efficiency": {
+          "mean": 0.95494,
+          "standard_deviation": 0.0,
+          "minimum": 0.95494,
+          "maximum": 0.95494
+        }
+      },
+      "best_observed_run_id": "20261005_005650_786936",
+      "best_observed_objective": 398.03633
+    },
+    {
+      "rank": 16,
+      "parameter_signature": "f22ba9a9c9fa",
+      "candidate_names": [
+        "auto_20260916_171748_451344_survey_speed_alt_inc"
+      ],
+      "parameters": {
+        "survey_speed_alt": 1.4,
+        "survey_lead": 8.0,
+        "survey_lead_damper": 1.0,
+        "survey_capture_radius": 5.0,
+        "survey_slip_radius": 15.0,
+        "return_speed": 2.0
+      },
+      "total_runs": 3,
+      "successful_runs": 3,
+      "failed_runs": 0,
+      "confirmed": true,
+      "metrics": {
+        "objective_value": {
+          "mean": 404.24680333,
+          "standard_deviation": 0.87884203,
+          "minimum": 403.06717,
+          "maximum": 405.17558
+        },
+        "mission_duration_s": {
+          "mean": 388.48795,
+          "standard_deviation": 0.25444847,
+          "minimum": 388.21778,
+          "maximum": 388.82888
+        },
+        "survey_duration_s": {
+          "mean": 309.80233333,
+          "standard_deviation": 0.25066622,
+          "minimum": 309.577,
+          "maximum": 310.152
+        },
+        "path_distance_m": {
+          "mean": 564.99805133,
+          "standard_deviation": 0.28637486,
+          "minimum": 564.663854,
+          "maximum": 565.363266
+        },
+        "final_position_error_m": {
+          "mean": 1.12081867,
+          "standard_deviation": 0.09420929,
+          "minimum": 1.010898,
+          "maximum": 1.24098
+        },
+        "survey_distance_efficiency": {
+          "mean": 0.95449333,
+          "standard_deviation": 9.177e-05,
+          "minimum": 0.95437,
+          "maximum": 0.95459
+        }
+      },
+      "best_observed_run_id": "20260916_172234_574993",
+      "best_observed_objective": 403.06717
+    },
+    {
+      "rank": 17,
+      "parameter_signature": "f198064e3afe",
+      "candidate_names": [
+        "candidate_001"
+      ],
+      "parameters": {
+        "survey_speed_alt": 1.3,
+        "survey_lead": 8.0,
+        "survey_lead_damper": 1.0,
+        "survey_capture_radius": 5.0,
+        "survey_slip_radius": 15.0,
+        "return_speed": 2.0
+      },
+      "total_runs": 3,
+      "successful_runs": 3,
+      "failed_runs": 0,
+      "confirmed": true,
+      "metrics": {
+        "objective_value": {
+          "mean": 432.83615,
+          "standard_deviation": 1.06792549,
+          "minimum": 431.40085,
+          "maximum": 433.96078
+        },
+        "mission_duration_s": {
+          "mean": 415.18631667,
+          "standard_deviation": 0.12036899,
+          "minimum": 415.01739,
+          "maximum": 415.28897
+        },
+        "survey_duration_s": {
+          "mean": 336.57033333,
+          "standard_deviation": 0.06434456,
+          "minimum": 336.481,
+          "maximum": 336.63
+        },
+        "path_distance_m": {
+          "mean": 566.22975167,
+          "standard_deviation": 0.08107455,
+          "minimum": 566.118606,
+          "maximum": 566.309709
+        },
+        "final_position_error_m": {
+          "mean": 1.27725,
+          "standard_deviation": 0.10969011,
+          "minimum": 1.124188,
+          "maximum": 1.375619
+        },
+        "survey_distance_efficiency": {
+          "mean": 0.95122667,
+          "standard_deviation": 0.00058203,
+          "minimum": 0.95048,
+          "maximum": 0.9519
+        }
+      },
+      "best_observed_run_id": "20260916_171117_656122",
+      "best_observed_objective": 431.40085
+    },
+    {
+      "rank": 18,
+      "parameter_signature": "e3f200fc0b56",
+      "candidate_names": [
+        "baseline"
+      ],
+      "parameters": {
+        "survey_speed_alt": 1.2,
+        "survey_lead": 8.0,
+        "survey_lead_damper": 1.0,
+        "survey_capture_radius": 5.0,
+        "survey_slip_radius": 15.0,
+        "return_speed": 2.0
+      },
+      "total_runs": 6,
+      "successful_runs": 2,
+      "failed_runs": 4,
+      "confirmed": false,
+      "metrics": {
+        "objective_value": {
+          "mean": 465.19295,
+          "standard_deviation": 0.81585,
+          "minimum": 464.3771,
+          "maximum": 466.0088
+        },
+        "mission_duration_s": {
+          "mean": 447.20099,
+          "standard_deviation": 0.1692,
+          "minimum": 447.03179,
+          "maximum": 447.37019
+        },
+        "survey_duration_s": {
+          "mean": 368.4965,
+          "standard_deviation": 0.1555,
+          "minimum": 368.341,
+          "maximum": 368.652
+        },
+        "path_distance_m": {
+          "mean": 567.9775725,
+          "standard_deviation": 0.0996055,
+          "minimum": 567.877967,
+          "maximum": 568.077178
+        },
+        "final_position_error_m": {
+          "mean": 1.274696,
+          "standard_deviation": 0.056265,
+          "minimum": 1.218431,
+          "maximum": 1.330961
+        },
+        "survey_distance_efficiency": {
+          "mean": 0.94755,
+          "standard_deviation": 0.00084,
+          "minimum": 0.94671,
+          "maximum": 0.94839
+        }
+      },
+      "best_observed_run_id": "20260916_164413_006019",
+      "best_observed_objective": 464.3771
+    }
+  ]
+}

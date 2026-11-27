@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "batch_id": "20260916_171027_675173",
+  "status": "complete",
+  "started_at": "2026-09-16T17:10:27+08:00",
+  "ended_at": "2026-09-16T17:12:07+08:00",
+  "candidate_file": "/home/arg-4090/openclaw-moos-lab/batches/20260916_171027_675173/candidate.json",
+  "requested_successful_runs": 2,
+  "maximum_failures": 2,
+  "warp": 10,
+  "timeout": 180,
+  "attempts": 2,
+  "successful_runs": 2,
+  "failed_runs": 0,
+  "runs": [
+    {
+      "attempt": 1,
+      "successful": true,
+      "run_id": "20260916_171027_757712",
+      "candidate_name": "candidate_001",
+      "objective_value": 433.96078,
+      "returncode": 0,
+      "timed_out": false,
+      "error": null
+    },
+    {
+      "attempt": 2,
+      "successful": true,
+      "run_id": "20260916_171117_656122",
+      "candidate_name": "candidate_001",
+      "objective_value": 431.40085,
+      "returncode": 0,
+      "timed_out": false,
+      "error": null
+    }
+  ],
+  "registry_update": {
+    "returncode": 0,
+    "timed_out": false,
+    "summary": {
+      "status": "updated",
+      "total_runs": 9,
+      "successful_runs": 5,
+      "ranked_parameter_sets": 2,
+      "best_status": "confirmed",
+      "best_candidate_names": [
+        "candidate_001"
+      ],
+      "best_objective_mean": 432.83615,
+      "registry_directory": "/home/arg-4090/openclaw-moos-lab/registry"
+    }
+  },
+  "error": null
+}

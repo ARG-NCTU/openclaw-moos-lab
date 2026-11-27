@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "status": "generated_only",
+  "fleet_id": "triangle_four_80x60",
+  "boat_count": 4,
+  "warp": 3,
+  "origin": [
+    43.8253,
+    -70.3304
+  ],
+  "template": "/home/arg-4090/openclaw-moos-lab/missions/s1_alpha_headless/alpha.moos",
+  "template_sha256": "114b4962a2062a81163674b5349aa9e7b682d3244b05f6723db6420ca9b2cc6a",
+  "shoreside": {
+    "moos": "shoreside/shoreside.moos",
+    "moos_port": 9100,
+    "share_port": 9200
+  },
+  "boats": {
+    "alpha": {
+      "moos": "alpha/vehicle.moos",
+      "behavior": "alpha/vehicle.bhv"
+    },
+    "bravo": {
+      "moos": "bravo/vehicle.moos",
+      "behavior": "bravo/vehicle.bhv"
+    },
+    "charlie": {
+      "moos": "charlie/vehicle.moos",
+      "behavior": "charlie/vehicle.bhv"
+    },
+    "delta": {
+      "moos": "delta/vehicle.moos",
+      "behavior": "delta/vehicle.bhv"
+    }
+  },
+  "capabilities": [
+    "independent_waypoint_missions",
+    "boat_to_shore_node_reports",
+    "broadcast_and_per_boat_controls"
+  ],
+  "not_implemented": [
+    "launcher",
+    "dashboard_integration",
+    "viewer_service_switching",
+    "interboat_contact_sharing",
+    "collision_avoidance"
+  ],
+  "processes_started": false
+}

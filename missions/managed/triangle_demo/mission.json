@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "mission_id": "triangle_demo",
+  "label": "triangle_demo",
+  "adapter": "alpha_waypoint_v1",
+  "revision": "6d38b8e29e29",
+  "context": "triangle_demo_6d38b8e29e29"
+}

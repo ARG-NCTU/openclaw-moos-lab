@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1">
+  <title>龍蝦聊天室｜MOOS-IvP</title>
+  <link rel="stylesheet" href="/chat-ui.css">
+  <script src="/chat-ui.js" defer></script>
+</head>
+<body class="moos-chat-page">
+  <main>
+    <nav>
+      <a href="/">← 返回控制中心、Viewer 與統計</a>
+    </nav>
+    <section id="moos-chat-root"
+      aria-label="龍蝦聊天室"></section>
+  </main>
+</body>
+</html>

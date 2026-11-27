@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "batch_id": "20261005_004204_910442",
+  "status": "complete",
+  "started_at": "2026-10-05T00:42:04+08:00",
+  "ended_at": "2026-10-05T00:42:58+08:00",
+  "candidate_file": "/home/arg-4090/openclaw-moos-lab/batches/20261005_004204_910442/candidate.json",
+  "requested_successful_runs": 2,
+  "maximum_failures": 2,
+  "warp": 20,
+  "timeout": 180,
+  "attempts": 2,
+  "successful_runs": 2,
+  "failed_runs": 0,
+  "runs": [
+    {
+      "attempt": 1,
+      "successful": true,
+      "run_id": "20261005_004204_994316",
+      "candidate_name": "dashboard_20261005_004204_728545_8737cd56a5e3",
+      "objective_value": 384.7835,
+      "returncode": 0,
+      "timed_out": false,
+      "error": null
+    },
+    {
+      "attempt": 2,
+      "successful": true,
+      "run_id": "20261005_004231_536268",
+      "candidate_name": "dashboard_20261005_004204_728545_8737cd56a5e3",
+      "objective_value": 387.60568,
+      "returncode": 0,
+      "timed_out": false,
+      "error": null
+    }
+  ],
+  "registry_update": {
+    "returncode": 0,
+    "timed_out": false,
+    "summary": {
+      "status": "updated",
+      "total_runs": 32,
+      "successful_runs": 20,
+      "ranked_parameter_sets": 8,
+      "best_status": "confirmed",
+      "best_candidate_names": [
+        "auto_20260916_173701_711459_survey_speed_alt_inc",
+        "dashboard_20261003_200741_588415_8737cd56a5e3",
+        "dashboard_20261003_233531_047336_8737cd56a5e3",
+        "dashboard_20261003_234337_875350_8737cd56a5e3",
+        "dashboard_20261003_234911_518093_8737cd56a5e3",
+        "dashboard_20261004_001828_088911_8737cd56a5e3",
+        "dashboard_20261004_003043_728109_8737cd56a5e3",
+        "dashboard_20261005_004204_728545_8737cd56a5e3"
+      ],
+      "best_objective_mean": 382.50820625,
+      "registry_directory": "/home/arg-4090/openclaw-moos-lab/registry"
+    }
+  },
+  "error": null
+}

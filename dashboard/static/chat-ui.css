@@ -1,0 +1,136 @@
+#moos-chat-root {
+  box-sizing: border-box;
+  margin: 20px 0;
+  padding: 24px;
+  color: #e6edf3;
+  background: #102635;
+  border: 1px solid #315063;
+  border-radius: 14px;
+  font: 16px/1.65 system-ui, sans-serif;
+}
+#moos-chat-root * { box-sizing: border-box; }
+#moos-chat-root .mc-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+#moos-chat-root h2 {
+  margin: 0;
+  color: #fff;
+  font-size: 25px;
+}
+#moos-chat-root p {
+  margin: 5px 0 16px;
+  color: #bbcad5;
+}
+#moos-chat-root .mc-controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+#moos-chat-root a { color: #79d8ff; }
+#moos-chat-root button {
+  padding: 9px 18px;
+  color: #fff;
+  background: #176d91;
+  border: 1px solid #3f8bad;
+  border-radius: 8px;
+  cursor: pointer;
+  font: inherit;
+}
+#moos-chat-root button:disabled {
+  opacity: .55;
+  cursor: wait;
+}
+#moos-chat-root .mc-messages {
+  height: 420px;
+  overflow: auto;
+  padding: 20px;
+  background: #081923;
+  border: 1px solid #284456;
+  border-radius: 10px;
+}
+#moos-chat-root .mc-message {
+  width: fit-content;
+  max-width: 90%;
+  margin: 0 0 18px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#moos-chat-root .mc-message strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 13px;
+  color: #b9d7e6;
+}
+#moos-chat-root .mc-user {
+  margin-left: auto;
+  background: #15516a;
+}
+#moos-chat-root .mc-assistant {
+  margin-right: auto;
+  background: #1d3344;
+}
+#moos-chat-root .mc-state {
+  min-height: 34px;
+  padding: 8px 0;
+  color: #aacbdd;
+  font-size: 14px;
+}
+#moos-chat-root .mc-label {
+  display: block;
+  margin-bottom: 6px;
+}
+#moos-chat-root textarea {
+  display: block;
+  width: 100%;
+  resize: vertical;
+  padding: 12px;
+  border: 1px solid #4a6b80;
+  border-radius: 9px;
+  background: #081923;
+  color: #fff;
+  font: inherit;
+}
+#moos-chat-root .mc-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-top: 10px;
+}
+#moos-chat-root .mc-bottom span {
+  color: #bbcad5;
+  font-size: 13px;
+}
+body.moos-chat-page {
+  margin: 0;
+  padding: 20px;
+  color: #e6edf3;
+  background: #07151f;
+  font-family: system-ui, sans-serif;
+}
+body.moos-chat-page > main {
+  max-width: 1200px;
+  margin: auto;
+}
+body.moos-chat-page nav a {
+  color: #79d8ff;
+}
+body.moos-chat-page #moos-chat-root .mc-messages {
+  height: calc(100vh - 365px);
+  min-height: 280px;
+}
+@media (max-width: 640px) {
+  #moos-chat-root { padding: 14px; }
+  #moos-chat-root .mc-messages { padding: 12px; }
+  #moos-chat-root .mc-message { max-width: 96%; }
+}
+
+/* CHAT_REPLY_BRIDGE_V1 */
+#moos-chat-root .mc-tool-summary { margin-top: 12px; padding: 12px; border: 1px solid #3b7788; border-radius: 8px; background: #102c38; white-space: pre-wrap; font-size: 14px; }
+#moos-chat-root .mc-reply-notice { margin-top: 12px; color: #f1dca0; font-size: 14px; }

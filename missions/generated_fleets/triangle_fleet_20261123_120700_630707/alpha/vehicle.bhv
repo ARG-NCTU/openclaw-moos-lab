@@ -1,0 +1,41 @@
+initialize DEPLOY = false
+initialize RETURN = false
+initialize MOOS_MANUAL_OVERRIDE = true
+initialize MISSION = pending
+
+Behavior = BHV_Waypoint
+{
+  name = survey_alpha
+  pwt = 100
+  condition = DEPLOY = true
+  condition = RETURN = false
+  perpetual = false
+  endflag = RETURN = true
+  speed = 1.2
+  points = 0,-20:80,-20:40,-80:0,-20
+  repeat = 0
+  lead = 8
+  lead_damper = 1
+  lead_to_start = true
+  capture_line = true
+  capture_radius = 5
+  slip_radius = 15
+  efficiency_measure = all
+  visual_hints = vertex_color=yellow,edge_color=yellow
+}
+
+Behavior = BHV_Waypoint
+{
+  name = return_alpha
+  pwt = 100
+  condition = DEPLOY = true
+  condition = RETURN = true
+  perpetual = false
+  speed = 2
+  point = 0,-20
+  capture_radius = 2
+  slip_radius = 8
+  endflag = RETURN = false
+  endflag = DEPLOY = false
+  endflag = MISSION = complete
+}

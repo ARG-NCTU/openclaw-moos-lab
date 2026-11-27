@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "defaults": {
+    "security": "deny",
+    "ask": "off",
+    "askFallback": "deny",
+    "autoAllowSkills": false
+  },
+  "agents": {
+    "main": {
+      "security": "allowlist",
+      "ask": "off",
+      "askFallback": "deny",
+      "autoAllowSkills": false,
+      "allowlist": [
+        {
+          "pattern": "/home/arg-4090/openclaw-moos-lab/bin/moos-lab",
+          "argPattern": "^(?:status|best|guard-status|pause|stop|recover|emergency-stop|autopilot-status|autopilot-pause|autopilot-resume|autopilot-stop|autopilot-start --max-cycles (?:[1-9]|10)|optimize-start --max-candidates (?:[1-9]|10) --warp 10 --timeout 180|resume(?: --max-candidates (?:[1-9]|10) --warp 10 --timeout 180)?)$"
+        }
+      ]
+    }
+  }
+}

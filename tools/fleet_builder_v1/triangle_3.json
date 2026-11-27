@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "fleet_id": "triangle_fleet",
+  "warp": 3,
+  "shoreside": {
+    "moos_port": 9100,
+    "share_port": 9200
+  },
+  "boats": [
+    {
+      "name": "alpha",
+      "moos_port": 9111,
+      "share_port": 9211,
+      "color": "yellow",
+      "start": [
+        0,
+        -20
+      ],
+      "heading": 90,
+      "speed": 1.2,
+      "return_speed": 2,
+      "waypoints": [
+        [
+          0,
+          -20
+        ],
+        [
+          80,
+          -20
+        ],
+        [
+          40,
+          -80
+        ],
+        [
+          0,
+          -20
+        ]
+      ],
+      "return_point": [
+        0,
+        -20
+      ]
+    },
+    {
+      "name": "bravo",
+      "moos_port": 9112,
+      "share_port": 9212,
+      "color": "cyan",
+      "start": [
+        200,
+        -20
+      ],
+      "heading": 90,
+      "speed": 1.2,
+      "return_speed": 2,
+      "waypoints": [
+        [
+          200,
+          -20
+        ],
+        [
+          280,
+          -20
+        ],
+        [
+          240,
+          -80
+        ],
+        [
+          200,
+          -20
+        ]
+      ],
+      "return_point": [
+        200,
+        -20
+      ]
+    },
+    {
+      "name": "charlie",
+      "moos_port": 9113,
+      "share_port": 9213,
+      "color": "magenta",
+      "start": [
+        400,
+        -20
+      ],
+      "heading": 90,
+      "speed": 1.2,
+      "return_speed": 2,
+      "waypoints": [
+        [
+          400,
+          -20
+        ],
+        [
+          480,
+          -20
+        ],
+        [
+          440,
+          -80
+        ],
+        [
+          400,
+          -20
+        ]
+      ],
+      "return_point": [
+        400,
+        -20
+      ]
+    }
+  ]
+}

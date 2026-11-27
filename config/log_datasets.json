@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "datasets": {
+    "logs_0416": {
+      "label": "2026-04-16 多船日誌",
+      "summary": "imports/moos_logs/logs_0416/derived/navigation_batch_20261014_194836/integrated_report_20261014_205023_120348992/summary.json"
+    },
+    "demo_js1_0416": {
+      "label": "JS1 日誌匯入測試",
+      "summary": "imports/moos_logs/demo_js1_0416/derived/analysis_5ae92960f680/report/summary.json"
+    },
+    "sim_5d027faffb48ddf98bdc": {
+      "label": "survey_demo｜20261015_142023_de2d57f2",
+      "summary": "imports/moos_logs/sim_5d027faffb48ddf98bdc/derived/analysis_fb05ff5b80a2/report/summary.json"
+    },
+    "sim_fabc6f75169f56b2c9c8": {
+      "label": "triangle_demo｜20261028_200624_e475f779",
+      "summary": "imports/moos_logs/sim_fabc6f75169f56b2c9c8/derived/analysis_d234c148eb74/report/summary.json"
+    }
+  }
+}

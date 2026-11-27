@@ -1,0 +1,16 @@
+#log-stats-panel{margin:24px 0;grid-column:1/-1;min-width:0}
+.log-chat-answer{margin-top:18px;padding:16px;border:1px solid #739bd6;border-radius:12px;background:rgba(72,115,180,.09)}
+.log-chat-answer p{white-space:pre-wrap;overflow-wrap:anywhere}
+.log-stats-controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.log-stats-controls select,.log-stats-controls input{max-width:360px;padding:9px;border-radius:7px;background:#fff;color:#172033}
+.log-stat-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:18px 0}
+.log-stat-card{border:1px solid #8290a5;border-radius:12px;padding:16px;min-width:0}
+.log-stat-card h3{font-size:15px;margin:0 0 10px}
+.log-stat-value{font-size:25px;font-weight:700;margin:0 0 10px;overflow-wrap:anywhere}
+.log-stat-note,.log-stats-notes{font-size:13px;line-height:1.6;opacity:.9}
+.log-stats-table{overflow:auto;max-height:560px}
+.log-stats-table table{width:100%;border-collapse:collapse;font-size:14px}
+.log-stats-table th,.log-stats-table td{padding:10px;border:1px solid #8290a5;vertical-align:top;min-width:95px}
+.log-stats-table th{font-weight:700;background:rgba(72,115,180,.12)}
+.log-stats-notes{overflow-wrap:anywhere}
+#log-stats-panel pre{max-height:320px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}

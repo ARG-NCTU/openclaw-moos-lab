@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "name": "dashboard_20261005_005455_147557_0e8c1798d7cb",
+  "generated_at": "2026-10-05T00:54:55+08:00",
+  "generator": "dashboard_manual_v1",
+  "parent_signature": "83af2cb4b851",
+  "parameter_signature": "0e8c1798d7cb",
+  "parameters": {
+    "survey_speed_alt": 1.6,
+    "survey_lead": 8.0,
+    "survey_lead_damper": 1.0,
+    "survey_capture_radius": 5.0,
+    "survey_slip_radius": 15.0,
+    "return_speed": 2.25
+  }
+}

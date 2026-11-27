@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "name": "triangle_demo",
+  "parameters": {
+    "task_name": "triangle_demo",
+    "survey_speed_alt": 1.2,
+    "return_speed": 2.0,
+    "survey_lead": 8.0,
+    "survey_lead_damper": 1.0,
+    "survey_capture_radius": 5.0,
+    "survey_slip_radius": 15.0,
+    "waypoints": [
+      {"name": "A", "position": [0.0, -20.0]},
+      {"name": "B", "position": [80.0, -20.0]},
+      {"name": "C", "position": [40.0, -80.0]}
+    ]
+  }
+}

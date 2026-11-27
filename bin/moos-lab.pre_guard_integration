@@ -1,0 +1,524 @@
+#!/usr/bin/env python3
+
+import argparse
+import datetime as dt
+import fcntl
+import json
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+
+LAB_ROOT = Path.home() / "openclaw-moos-lab"
+BIN_DIR = LAB_ROOT / "bin"
+
+OPTIMIZER = BIN_DIR / "moos_optimize.py"
+
+OPTIMIZER_DIR = LAB_ROOT / "optimizer"
+STATE_PATH = OPTIMIZER_DIR / "state.json"
+SERVICE_PATH = OPTIMIZER_DIR / "service.json"
+SERVICE_LOG = OPTIMIZER_DIR / "service.log"
+
+PAUSE_PATH = OPTIMIZER_DIR / "PAUSE"
+STOP_PATH = OPTIMIZER_DIR / "STOP"
+
+OPTIMIZER_LOCK = (
+    OPTIMIZER_DIR / "optimizer.lock"
+)
+EXPERIMENT_LOCK = (
+    LAB_ROOT / "experiment.lock"
+)
+BATCH_LOCK = LAB_ROOT / "batch.lock"
+
+BEST_PATH = LAB_ROOT / "registry" / "best.json"
+
+
+def now():
+    return dt.datetime.now().astimezone().isoformat(
+        timespec="seconds"
+    )
+
+
+def load_json(path):
+    if not path.is_file():
+        return {}
+
+    try:
+        value = json.loads(
+            path.read_text(encoding="utf-8")
+        )
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+    return value if isinstance(value, dict) else {}
+
+
+def write_json(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(path.name + ".tmp")
+
+    temporary.write_text(
+        json.dumps(
+            value,
+            ensure_ascii=False,
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+
+    temporary.replace(path)
+
+
+def print_json(value):
+    print(
+        json.dumps(
+            value,
+            ensure_ascii=False,
+            indent=2,
+        )
+    )
+
+
+def process_matches(pid):
+    if not isinstance(pid, int) or pid < 1:
+        return False
+
+    command_path = Path(
+        f"/proc/{pid}/cmdline"
+    )
+
+    try:
+        command = command_path.read_bytes()
+    except OSError:
+        return False
+
+    command_text = command.replace(
+        b"\0",
+        b" ",
+    ).decode(
+        "utf-8",
+        errors="replace",
+    )
+
+    return "moos_optimize.py" in command_text
+
+
+def lock_is_held(path):
+    path.parent.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    with path.open(
+        "a+",
+        encoding="utf-8",
+    ) as lock_file:
+        try:
+            fcntl.flock(
+                lock_file.fileno(),
+                fcntl.LOCK_EX
+                | fcntl.LOCK_NB,
+            )
+        except BlockingIOError:
+            return True
+
+        fcntl.flock(
+            lock_file.fileno(),
+            fcntl.LOCK_UN,
+        )
+
+    return False
+
+
+def best_summary():
+    document = load_json(BEST_PATH)
+    candidate = document.get("candidate")
+
+    if not isinstance(candidate, dict):
+        return {
+            "available": False,
+        }
+
+    metrics = candidate.get("metrics")
+
+    if not isinstance(metrics, dict):
+        metrics = {}
+
+    objective = metrics.get(
+        "objective_value"
+    )
+
+    if not isinstance(objective, dict):
+        objective = {}
+
+    mission_duration = metrics.get(
+        "mission_duration_s"
+    )
+
+    if not isinstance(
+        mission_duration,
+        dict,
+    ):
+        mission_duration = {}
+
+    return {
+        "available": True,
+        "status": document.get("status"),
+        "candidate_names": candidate.get(
+            "candidate_names",
+            [],
+        ),
+        "parameter_signature": candidate.get(
+            "parameter_signature"
+        ),
+        "parameters": candidate.get(
+            "parameters",
+            {},
+        ),
+        "successful_runs": candidate.get(
+            "successful_runs"
+        ),
+        "objective_mean": objective.get(
+            "mean"
+        ),
+        "mission_duration_mean": (
+            mission_duration.get("mean")
+        ),
+    }
+
+
+def optimizer_summary():
+    state = load_json(STATE_PATH)
+
+    if not state:
+        return {
+            "available": False,
+        }
+
+    return {
+        "available": True,
+        "session_id": state.get(
+            "session_id"
+        ),
+        "status": state.get("status"),
+        "started_at": state.get(
+            "started_at"
+        ),
+        "ended_at": state.get(
+            "ended_at"
+        ),
+        "tested_candidates": state.get(
+            "tested_candidates"
+        ),
+        "consecutive_failures": state.get(
+            "consecutive_failures"
+        ),
+        "best_before": state.get(
+            "best_before"
+        ),
+        "best_after": state.get(
+            "best_after"
+        ),
+        "error": state.get("error"),
+    }
+
+
+def service_status():
+    service = load_json(SERVICE_PATH)
+    pid = service.get("pid")
+    active = process_matches(pid)
+
+    return {
+        "schema_version": 1,
+        "status": (
+            "running"
+            if active
+            else "idle"
+        ),
+        "checked_at": now(),
+        "controller": {
+            "active": active,
+            "pid": pid,
+            "started_at": service.get(
+                "started_at"
+            ),
+            "command": service.get(
+                "command"
+            ),
+            "log": str(SERVICE_LOG),
+        },
+        "controls": {
+            "pause_requested": (
+                PAUSE_PATH.exists()
+            ),
+            "stop_requested": (
+                STOP_PATH.exists()
+            ),
+        },
+        "locks": {
+            "optimizer": lock_is_held(
+                OPTIMIZER_LOCK
+            ),
+            "experiment": lock_is_held(
+                EXPERIMENT_LOCK
+            ),
+            "batch": lock_is_held(
+                BATCH_LOCK
+            ),
+        },
+        "optimizer": optimizer_summary(),
+        "best": best_summary(),
+    }
+
+
+def clear_control_flags():
+    if PAUSE_PATH.exists():
+        PAUSE_PATH.unlink()
+
+    if STOP_PATH.exists():
+        STOP_PATH.unlink()
+
+
+def validate_start_arguments(args):
+    if (
+        args.max_candidates < 1
+        or args.max_candidates > 50
+        or args.warp < 1
+        or args.timeout < 10
+    ):
+        raise ValueError(
+            "invalid optimizer arguments"
+        )
+
+
+def start_optimizer(args):
+    validate_start_arguments(args)
+
+    current = load_json(SERVICE_PATH)
+    current_pid = current.get("pid")
+
+    if process_matches(current_pid):
+        return {
+            "status": "already_running",
+            "pid": current_pid,
+            "service": service_status(),
+        }
+
+    if not OPTIMIZER.is_file():
+        raise ValueError(
+            f"optimizer not found: {OPTIMIZER}"
+        )
+
+    clear_control_flags()
+
+    command = [
+        sys.executable,
+        str(OPTIMIZER),
+        "--max-candidates",
+        str(args.max_candidates),
+        "--warp",
+        str(args.warp),
+        "--timeout",
+        str(args.timeout),
+    ]
+
+    OPTIMIZER_DIR.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    log_file = SERVICE_LOG.open(
+        "a",
+        encoding="utf-8",
+    )
+
+    log_file.write(
+        f"\n===== START {now()} =====\n"
+    )
+    log_file.flush()
+
+    try:
+        process = subprocess.Popen(
+            command,
+            cwd=LAB_ROOT,
+            stdout=log_file,
+            stderr=subprocess.STDOUT,
+            start_new_session=True,
+            close_fds=True,
+            text=True,
+        )
+    finally:
+        log_file.close()
+
+    service = {
+        "schema_version": 1,
+        "pid": process.pid,
+        "process_group_id": process.pid,
+        "started_at": now(),
+        "command": command,
+        "max_candidates": (
+            args.max_candidates
+        ),
+        "warp": args.warp,
+        "timeout": args.timeout,
+        "log": str(SERVICE_LOG),
+    }
+
+    write_json(
+        SERVICE_PATH,
+        service,
+    )
+
+    time.sleep(0.5)
+
+    return {
+        "status": (
+            "started"
+            if process_matches(process.pid)
+            else "exited_early"
+        ),
+        "pid": process.pid,
+        "service": service_status(),
+    }
+
+
+def request_pause():
+    OPTIMIZER_DIR.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    PAUSE_PATH.touch()
+
+    return {
+        "status": "pause_requested",
+        "note": (
+            "pause takes effect after the current "
+            "candidate or confirmation run"
+        ),
+        "service": service_status(),
+    }
+
+
+def request_stop():
+    OPTIMIZER_DIR.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    STOP_PATH.touch()
+
+    return {
+        "status": "stop_requested",
+        "note": (
+            "graceful stop takes effect after the "
+            "current candidate or confirmation run"
+        ),
+        "service": service_status(),
+    }
+
+
+def resume_optimizer(args):
+    if PAUSE_PATH.exists():
+        PAUSE_PATH.unlink()
+
+    if STOP_PATH.exists():
+        STOP_PATH.unlink()
+
+    service = load_json(SERVICE_PATH)
+    pid = service.get("pid")
+
+    if process_matches(pid):
+        return {
+            "status": "resumed_running_process",
+            "pid": pid,
+            "service": service_status(),
+        }
+
+    return start_optimizer(args)
+
+
+def build_parser():
+    parser = argparse.ArgumentParser(
+        prog="moos-lab"
+    )
+
+    subparsers = parser.add_subparsers(
+        dest="action",
+        required=True,
+    )
+
+    subparsers.add_parser("status")
+    subparsers.add_parser("best")
+    subparsers.add_parser("pause")
+    subparsers.add_parser("stop")
+
+    for action in ("optimize-start", "resume"):
+        action_parser = subparsers.add_parser(
+            action
+        )
+
+        action_parser.add_argument(
+            "--max-candidates",
+            type=int,
+            default=5,
+        )
+        action_parser.add_argument(
+            "--warp",
+            type=int,
+            default=10,
+        )
+        action_parser.add_argument(
+            "--timeout",
+            type=int,
+            default=180,
+        )
+
+    return parser
+
+
+def main():
+    parser = build_parser()
+    args = parser.parse_args()
+
+    try:
+        if args.action == "status":
+            result = service_status()
+
+        elif args.action == "best":
+            result = best_summary()
+
+        elif args.action == "pause":
+            result = request_pause()
+
+        elif args.action == "stop":
+            result = request_stop()
+
+        elif args.action == "optimize-start":
+            result = start_optimizer(args)
+
+        elif args.action == "resume":
+            result = resume_optimizer(args)
+
+        else:
+            parser.error("unknown action")
+            return 2
+
+    except ValueError as exc:
+        print_json(
+            {
+                "status": "error",
+                "error": str(exc),
+            }
+        )
+        return 2
+
+    print_json(result)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,123 @@
+ServerHost = 127.0.0.1
+ServerPort = 9100
+Community = shoreside
+MOOSTimeWarp = 3
+LatOrigin = 43.8253
+LongOrigin = -70.3304
+
+ProcessConfig = ANTLER
+{
+MSBetweenLaunches = 100
+  Run = MOOSDB @ NewConsole = false
+  Run = pLogger @ NewConsole = false
+  Run = pShare @ NewConsole = false
+}
+
+ProcessConfig = pLogger
+{
+AppTick   = 8
+  CommsTick = 8
+
+  AsyncLog = true
+
+  // For variables that are published in a bundle on their 
+  // first post, explicitly declare their logging request
+  Log = IVPHELM_LIFE_EVENT @ 0 NOSYNC
+  Log = REPORT @ 0 NOSYNC
+  Log = BHV_SETTINGS @ 0 NOSYNC
+  Log = SUMMARY @ 0 NOSYNC
+
+  LogAuxSrc = true
+  WildCardLogging = true
+  WildCardOmitPattern = *_STATUS
+  WildCardOmitPattern = DB_VARSUMMARY
+  WildCardOmitPattern = DB_RWSUMMARY
+  WildCardExclusionLog = true
+}
+
+ProcessConfig = pShare
+{
+AppTick = 4
+  CommsTick = 4
+  input = route=127.0.0.1:9200
+  output = src_name=DEPLOY_ALL,dest_name=DEPLOY,route=127.0.0.1:21001
+  output = src_name=DEPLOY_ALPHA,dest_name=DEPLOY,route=127.0.0.1:21001
+  output = src_name=RETURN_ALL,dest_name=RETURN,route=127.0.0.1:21001
+  output = src_name=RETURN_ALPHA,dest_name=RETURN,route=127.0.0.1:21001
+  output = src_name=MOOS_MANUAL_OVERRIDE_ALL,dest_name=MOOS_MANUAL_OVERRIDE,route=127.0.0.1:21001
+  output = src_name=MOOS_MANUAL_OVERRIDE_ALPHA,dest_name=MOOS_MANUAL_OVERRIDE,route=127.0.0.1:21001
+  output = src_name=APPCAST_REQ,dest_name=APPCAST_REQ,route=127.0.0.1:21001
+  output = src_name=DEPLOY_ALL,dest_name=DEPLOY,route=127.0.0.1:21002
+  output = src_name=DEPLOY_BRAVO,dest_name=DEPLOY,route=127.0.0.1:21002
+  output = src_name=RETURN_ALL,dest_name=RETURN,route=127.0.0.1:21002
+  output = src_name=RETURN_BRAVO,dest_name=RETURN,route=127.0.0.1:21002
+  output = src_name=MOOS_MANUAL_OVERRIDE_ALL,dest_name=MOOS_MANUAL_OVERRIDE,route=127.0.0.1:21002
+  output = src_name=MOOS_MANUAL_OVERRIDE_BRAVO,dest_name=MOOS_MANUAL_OVERRIDE,route=127.0.0.1:21002
+  output = src_name=APPCAST_REQ,dest_name=APPCAST_REQ,route=127.0.0.1:21002
+  output = src_name=DEPLOY_ALL,dest_name=DEPLOY,route=127.0.0.1:21003
+  output = src_name=DEPLOY_CHARLIE,dest_name=DEPLOY,route=127.0.0.1:21003
+  output = src_name=RETURN_ALL,dest_name=RETURN,route=127.0.0.1:21003
+  output = src_name=RETURN_CHARLIE,dest_name=RETURN,route=127.0.0.1:21003
+  output = src_name=MOOS_MANUAL_OVERRIDE_ALL,dest_name=MOOS_MANUAL_OVERRIDE,route=127.0.0.1:21003
+  output = src_name=MOOS_MANUAL_OVERRIDE_CHARLIE,dest_name=MOOS_MANUAL_OVERRIDE,route=127.0.0.1:21003
+  output = src_name=APPCAST_REQ,dest_name=APPCAST_REQ,route=127.0.0.1:21003
+  output = src_name=DEPLOY_ALL,dest_name=DEPLOY,route=127.0.0.1:21004
+  output = src_name=DEPLOY_DELTA,dest_name=DEPLOY,route=127.0.0.1:21004
+  output = src_name=RETURN_ALL,dest_name=RETURN,route=127.0.0.1:21004
+  output = src_name=RETURN_DELTA,dest_name=RETURN,route=127.0.0.1:21004
+  output = src_name=MOOS_MANUAL_OVERRIDE_ALL,dest_name=MOOS_MANUAL_OVERRIDE,route=127.0.0.1:21004
+  output = src_name=MOOS_MANUAL_OVERRIDE_DELTA,dest_name=MOOS_MANUAL_OVERRIDE,route=127.0.0.1:21004
+  output = src_name=APPCAST_REQ,dest_name=APPCAST_REQ,route=127.0.0.1:21004
+}
+
+ProcessConfig = pMarineViewer
+{
+AppTick    = 4
+  CommsTick  = 4
+
+  tiff_file            = forrest19.tif
+	//tiff_file            = MIT_SP.tif
+
+  set_pan_x            = -90
+  set_pan_y            = -280
+  zoom                 = 0.65
+  vehicle_shape_scale  = 1.5
+  hash_delta           = 50
+  hash_shade           = 0.22
+  hash_viewable        = true
+
+  trails_point_size   = 1
+
+	//op_vertex = x=-83, y=-47,    lwidth=1,lcolor=yellow,looped=true,group=moa
+  //op_vertex = x=-46.4, y=-129.2, lwidth=1,lcolor=yellow,looped=true,group=moa
+  //op_vertex = x=94.6, y=-62.2,   lwidth=1,lcolor=yellow,looped=true,group=moa
+  //op_vertex = x=58,   y=20,    lwidth=1,lcolor=yellow,looped=true,group=moa
+
+  // Appcast configuration
+  appcast_height       = 75
+  appcast_width        = 30
+  appcast_viewable     = true
+  appcast_color_scheme = indigo
+  nodes_font_size      = xlarge
+  procs_font_size      = xlarge
+  appcast_font_size    = large
+  
+  // datum_viewable = true
+  // datum_size     = 18
+  // gui_size = small
+
+  // left_context[survey-point] = DEPLOY=true
+  // left_context[survey-point] = MOOS_MANUAL_OVERRIDE=false
+  // left_context[survey-point] = RETURN=false
+
+
+  scope  = SUMMARY
+  scope  = RETURN
+  scope  = WPT_STAT
+  scope  = VIEW_SEGLIST
+  scope  = VIEW_POINT
+  scope  = VIEW_POLYGON
+  scope  = MVIEWER_LCLICK
+  scope  = MVIEWER_RCLICK
+}
+

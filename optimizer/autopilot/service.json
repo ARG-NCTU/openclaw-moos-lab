@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "pid": 2768146,
+  "started_at": "2026-10-05T01:01:03+08:00",
+  "command": [
+    "/usr/bin/python3",
+    "/home/arg-4090/openclaw-moos-lab/bin/moos_autopilot.py",
+    "worker",
+    "--max-cycles",
+    "10",
+    "--cooldown",
+    "60",
+    "--poll",
+    "5",
+    "--max-failures",
+    "2"
+  ],
+  "log": "/home/arg-4090/openclaw-moos-lab/optimizer/autopilot/service.log"
+}

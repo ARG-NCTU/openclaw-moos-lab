@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "mission_id": "survey_demo",
+  "label": "survey_demo",
+  "adapter": "alpha_waypoint_v1",
+  "revision": "6398cccc7f1b",
+  "context": "survey_demo_6398cccc7f1b"
+}

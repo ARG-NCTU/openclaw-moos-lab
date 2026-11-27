@@ -1,0 +1,34 @@
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+.ssh/
+.openclaw/
+*.pem
+*.key
+id_rsa
+id_ed25519
+id_ed25519_*
+
+# Experiment data and runtime output
+/imports/moos_logs/
+/runs/
+/backups/
+/dashboard/logs/
+*.alog
+*.blog
+*.xlog
+*.ylog
+*.log
+
+# Editor files
+.vscode/
+.idea/
+*.swp

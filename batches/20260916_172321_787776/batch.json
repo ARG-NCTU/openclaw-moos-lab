@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "batch_id": "20260916_172321_787776",
+  "status": "complete",
+  "started_at": "2026-09-16T17:23:21+08:00",
+  "ended_at": "2026-09-16T17:24:56+08:00",
+  "candidate_file": "/home/arg-4090/openclaw-moos-lab/batches/20260916_172321_787776/candidate.json",
+  "requested_successful_runs": 2,
+  "maximum_failures": 2,
+  "warp": 10,
+  "timeout": 180,
+  "attempts": 2,
+  "successful_runs": 2,
+  "failed_runs": 0,
+  "runs": [
+    {
+      "attempt": 1,
+      "successful": true,
+      "run_id": "20260916_172321_865462",
+      "candidate_name": "auto_20260916_171748_451344_survey_speed_alt_inc",
+      "objective_value": 404.49766,
+      "returncode": 0,
+      "timed_out": false,
+      "error": null
+    },
+    {
+      "attempt": 2,
+      "successful": true,
+      "run_id": "20260916_172409_127782",
+      "candidate_name": "auto_20260916_171748_451344_survey_speed_alt_inc",
+      "objective_value": 405.17558,
+      "returncode": 0,
+      "timed_out": false,
+      "error": null
+    }
+  ],
+  "registry_update": {
+    "returncode": 0,
+    "timed_out": false,
+    "summary": {
+      "status": "updated",
+      "total_runs": 12,
+      "successful_runs": 8,
+      "ranked_parameter_sets": 3,
+      "best_status": "confirmed",
+      "best_candidate_names": [
+        "auto_20260916_171748_451344_survey_speed_alt_inc"
+      ],
+      "best_objective_mean": 404.24680333,
+      "registry_directory": "/home/arg-4090/openclaw-moos-lab/registry"
+    }
+  },
+  "error": null
+}

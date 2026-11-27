@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "name": "auto_20261004_002142_617557_survey_lead_damper_inc",
+  "generated_at": "2026-10-04T00:21:42+08:00",
+  "generator": "coordinate_search_v1",
+  "parent_signature": "8737cd56a5e3",
+  "changed_parameter": "survey_lead_damper",
+  "direction": "increase",
+  "step": 0.25,
+  "parameter_signature": "8757dab2be02",
+  "parameters": {
+    "survey_speed_alt": 1.5,
+    "survey_lead": 8.0,
+    "survey_lead_damper": 1.25,
+    "survey_capture_radius": 5.0,
+    "survey_slip_radius": 15.0,
+    "return_speed": 2.0
+  }
+}

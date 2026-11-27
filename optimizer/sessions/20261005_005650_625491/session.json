@@ -1,0 +1,368 @@
+{
+  "schema_version": 1,
+  "session_id": "20261005_005650_625491",
+  "status": "stopped",
+  "started_at": "2026-10-05T00:56:50+08:00",
+  "ended_at": "2026-10-05T01:00:34+08:00",
+  "max_candidates": 5,
+  "warp": 10,
+  "timeout": 180,
+  "improvement_threshold_percent": 0.5,
+  "confirmation_successful_runs": 3,
+  "maximum_consecutive_failures": 2,
+  "tested_candidates": 3,
+  "consecutive_failures": 0,
+  "candidates": [
+    {
+      "index": 1,
+      "candidate_name": "auto_20261005_005650_696931_survey_speed_alt_dec",
+      "candidate_signature": "68a5497fb8cf",
+      "candidate_file": "/home/arg-4090/openclaw-moos-lab/optimizer/sessions/20261005_005650_625491/candidate_001.json",
+      "changed_parameter": "survey_speed_alt",
+      "direction": "decrease",
+      "parameters": {
+        "survey_speed_alt": 1.4,
+        "survey_lead": 8.0,
+        "survey_lead_damper": 1.0,
+        "survey_capture_radius": 5.0,
+        "survey_slip_radius": 15.0,
+        "return_speed": 2.25
+      },
+      "incumbent_before": {
+        "status": "confirmed",
+        "parameter_signature": "83af2cb4b851",
+        "candidate_names": [
+          "auto_20261005_004636_616440_return_speed_inc",
+          "dashboard_20261005_005543_283715_83af2cb4b851"
+        ],
+        "objective_mean": 374.366424,
+        "parameters": {
+          "survey_speed_alt": 1.5,
+          "survey_lead": 8.0,
+          "survey_lead_damper": 1.0,
+          "survey_capture_radius": 5.0,
+          "survey_slip_radius": 15.0,
+          "return_speed": 2.25
+        }
+      },
+      "initial_run": {
+        "successful": true,
+        "run_id": "20261005_005650_786936",
+        "objective_value": 398.03633,
+        "error": null,
+        "returncode": 0,
+        "timed_out": false
+      },
+      "improvement_percent": -6.322657,
+      "promising": false,
+      "confirmation": null,
+      "final_entry": {
+        "rank": 11,
+        "parameter_signature": "68a5497fb8cf",
+        "candidate_names": [
+          "auto_20261005_005650_696931_survey_speed_alt_dec"
+        ],
+        "parameters": {
+          "survey_speed_alt": 1.4,
+          "survey_lead": 8.0,
+          "survey_lead_damper": 1.0,
+          "survey_capture_radius": 5.0,
+          "survey_slip_radius": 15.0,
+          "return_speed": 2.25
+        },
+        "total_runs": 1,
+        "successful_runs": 1,
+        "failed_runs": 0,
+        "confirmed": false,
+        "metrics": {
+          "objective_value": {
+            "mean": 398.03633,
+            "standard_deviation": 0.0,
+            "minimum": 398.03633,
+            "maximum": 398.03633
+          },
+          "mission_duration_s": {
+            "mean": 380.73786,
+            "standard_deviation": 0.0,
+            "minimum": 380.73786,
+            "maximum": 380.73786
+          },
+          "survey_duration_s": {
+            "mean": 309.545,
+            "standard_deviation": 0.0,
+            "minimum": 309.545,
+            "maximum": 309.545
+          },
+          "path_distance_m": {
+            "mean": 564.435264,
+            "standard_deviation": 0.0,
+            "minimum": 564.435264,
+            "maximum": 564.435264
+          },
+          "final_position_error_m": {
+            "mean": 1.279247,
+            "standard_deviation": 0.0,
+            "minimum": 1.279247,
+            "maximum": 1.279247
+          },
+          "survey_distance_efficiency": {
+            "mean": 0.95494,
+            "standard_deviation": 0.0,
+            "minimum": 0.95494,
+            "maximum": 0.95494
+          }
+        },
+        "best_observed_run_id": "20261005_005650_786936",
+        "best_observed_objective": 398.03633
+      }
+    },
+    {
+      "index": 2,
+      "candidate_name": "auto_20261005_005737_234010_survey_lead_inc",
+      "candidate_signature": "b1372562f929",
+      "candidate_file": "/home/arg-4090/openclaw-moos-lab/optimizer/sessions/20261005_005650_625491/candidate_002.json",
+      "changed_parameter": "survey_lead",
+      "direction": "increase",
+      "parameters": {
+        "survey_speed_alt": 1.5,
+        "survey_lead": 9.0,
+        "survey_lead_damper": 1.0,
+        "survey_capture_radius": 5.0,
+        "survey_slip_radius": 15.0,
+        "return_speed": 2.25
+      },
+      "incumbent_before": {
+        "status": "confirmed",
+        "parameter_signature": "83af2cb4b851",
+        "candidate_names": [
+          "auto_20261005_004636_616440_return_speed_inc",
+          "dashboard_20261005_005543_283715_83af2cb4b851"
+        ],
+        "objective_mean": 374.366424,
+        "parameters": {
+          "survey_speed_alt": 1.5,
+          "survey_lead": 8.0,
+          "survey_lead_damper": 1.0,
+          "survey_capture_radius": 5.0,
+          "survey_slip_radius": 15.0,
+          "return_speed": 2.25
+        }
+      },
+      "initial_run": {
+        "successful": true,
+        "run_id": "20261005_005737_318313",
+        "objective_value": 379.15455,
+        "error": null,
+        "returncode": 0,
+        "timed_out": false
+      },
+      "improvement_percent": -1.278995,
+      "promising": false,
+      "confirmation": null,
+      "final_entry": {
+        "rank": 2,
+        "parameter_signature": "b1372562f929",
+        "candidate_names": [
+          "auto_20261005_005737_234010_survey_lead_inc"
+        ],
+        "parameters": {
+          "survey_speed_alt": 1.5,
+          "survey_lead": 9.0,
+          "survey_lead_damper": 1.0,
+          "survey_capture_radius": 5.0,
+          "survey_slip_radius": 15.0,
+          "return_speed": 2.25
+        },
+        "total_runs": 1,
+        "successful_runs": 1,
+        "failed_runs": 0,
+        "confirmed": false,
+        "metrics": {
+          "objective_value": {
+            "mean": 379.15455,
+            "standard_deviation": 0.0,
+            "minimum": 379.15455,
+            "maximum": 379.15455
+          },
+          "mission_duration_s": {
+            "mean": 357.64162,
+            "standard_deviation": 0.0,
+            "minimum": 357.64162,
+            "maximum": 357.64162
+          },
+          "survey_duration_s": {
+            "mean": 286.731,
+            "standard_deviation": 0.0,
+            "minimum": 286.731,
+            "maximum": 286.731
+          },
+          "path_distance_m": {
+            "mean": 563.049504,
+            "standard_deviation": 0.0,
+            "minimum": 563.049504,
+            "maximum": 563.049504
+          },
+          "final_position_error_m": {
+            "mean": 1.719493,
+            "standard_deviation": 0.0,
+            "minimum": 1.719493,
+            "maximum": 1.719493
+          },
+          "survey_distance_efficiency": {
+            "mean": 0.95682,
+            "standard_deviation": 0.0,
+            "minimum": 0.95682,
+            "maximum": 0.95682
+          }
+        },
+        "best_observed_run_id": "20261005_005737_318313",
+        "best_observed_objective": 379.15455
+      }
+    },
+    {
+      "index": 3,
+      "candidate_name": "auto_20261005_005821_446805_survey_lead_dec",
+      "candidate_signature": "901ad644c318",
+      "candidate_file": "/home/arg-4090/openclaw-moos-lab/optimizer/sessions/20261005_005650_625491/candidate_003.json",
+      "changed_parameter": "survey_lead",
+      "direction": "decrease",
+      "parameters": {
+        "survey_speed_alt": 1.5,
+        "survey_lead": 7.0,
+        "survey_lead_damper": 1.0,
+        "survey_capture_radius": 5.0,
+        "survey_slip_radius": 15.0,
+        "return_speed": 2.25
+      },
+      "incumbent_before": {
+        "status": "confirmed",
+        "parameter_signature": "83af2cb4b851",
+        "candidate_names": [
+          "auto_20261005_004636_616440_return_speed_inc",
+          "dashboard_20261005_005543_283715_83af2cb4b851"
+        ],
+        "objective_mean": 374.366424,
+        "parameters": {
+          "survey_speed_alt": 1.5,
+          "survey_lead": 8.0,
+          "survey_lead_damper": 1.0,
+          "survey_capture_radius": 5.0,
+          "survey_slip_radius": 15.0,
+          "return_speed": 2.25
+        }
+      },
+      "initial_run": {
+        "successful": true,
+        "run_id": "20261005_005821_524257",
+        "objective_value": 372.40301,
+        "error": null,
+        "returncode": 0,
+        "timed_out": false
+      },
+      "improvement_percent": 0.524463,
+      "promising": true,
+      "confirmation": {
+        "requested_additional_runs": 2,
+        "returncode": 0,
+        "timed_out": false,
+        "status": "complete",
+        "successful_runs": 2,
+        "failed_runs": 0
+      },
+      "final_entry": {
+        "rank": 2,
+        "parameter_signature": "901ad644c318",
+        "candidate_names": [
+          "auto_20261005_005821_446805_survey_lead_dec"
+        ],
+        "parameters": {
+          "survey_speed_alt": 1.5,
+          "survey_lead": 7.0,
+          "survey_lead_damper": 1.0,
+          "survey_capture_radius": 5.0,
+          "survey_slip_radius": 15.0,
+          "return_speed": 2.25
+        },
+        "total_runs": 3,
+        "successful_runs": 3,
+        "failed_runs": 0,
+        "confirmed": true,
+        "metrics": {
+          "objective_value": {
+            "mean": 378.60826,
+            "standard_deviation": 4.38786055,
+            "minimum": 372.40301,
+            "maximum": 381.74457
+          },
+          "mission_duration_s": {
+            "mean": 358.50872333,
+            "standard_deviation": 0.22264782,
+            "minimum": 358.19414,
+            "maximum": 358.67768
+          },
+          "survey_duration_s": {
+            "mean": 287.41566667,
+            "standard_deviation": 0.24206657,
+            "minimum": 287.244,
+            "maximum": 287.758
+          },
+          "path_distance_m": {
+            "mean": 563.35291667,
+            "standard_deviation": 0.44490863,
+            "minimum": 562.801763,
+            "maximum": 563.891339
+          },
+          "final_position_error_m": {
+            "mean": 1.57662033,
+            "standard_deviation": 0.44818436,
+            "minimum": 0.943466,
+            "maximum": 1.918506
+          },
+          "survey_distance_efficiency": {
+            "mean": 0.95666667,
+            "standard_deviation": 0.00039203,
+            "minimum": 0.95612,
+            "maximum": 0.95702
+          }
+        },
+        "best_observed_run_id": "20261005_005821_524257",
+        "best_observed_objective": 372.40301
+      }
+    }
+  ],
+  "best_before": {
+    "status": "confirmed",
+    "parameter_signature": "83af2cb4b851",
+    "candidate_names": [
+      "auto_20261005_004636_616440_return_speed_inc",
+      "dashboard_20261005_005543_283715_83af2cb4b851"
+    ],
+    "objective_mean": 374.366424,
+    "parameters": {
+      "survey_speed_alt": 1.5,
+      "survey_lead": 8.0,
+      "survey_lead_damper": 1.0,
+      "survey_capture_radius": 5.0,
+      "survey_slip_radius": 15.0,
+      "return_speed": 2.25
+    }
+  },
+  "best_after": {
+    "status": "confirmed",
+    "parameter_signature": "83af2cb4b851",
+    "candidate_names": [
+      "auto_20261005_004636_616440_return_speed_inc",
+      "dashboard_20261005_005543_283715_83af2cb4b851"
+    ],
+    "objective_mean": 374.366424,
+    "parameters": {
+      "survey_speed_alt": 1.5,
+      "survey_lead": 8.0,
+      "survey_lead_damper": 1.0,
+      "survey_capture_radius": 5.0,
+      "survey_slip_radius": 15.0,
+      "return_speed": 2.25
+    }
+  },
+  "error": null
+}

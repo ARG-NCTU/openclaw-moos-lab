@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MOOS-IvP Autonomous Lab</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">AUTONOMOUS EXPERIMENT PLATFORM</p>
+      <h1>MOOS-IvP 實驗控制中心</h1>
+    </div>
+
+    <div class="connection">
+      <span id="api-status">API 連線中</span>
+      <button id="refresh-button">重新整理</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="grid">
+      <article class="panel">
+        <h2>系統狀態</h2>
+
+        <div class="status-grid">
+          <div>
+            <span>系統</span>
+            <strong id="system-status">讀取中</strong>
+          </div>
+
+          <div>
+            <span>實驗</span>
+            <strong id="experiment-status">讀取中</strong>
+          </div>
+
+          <div>
+            <span>Optimizer</span>
+            <strong id="optimizer-status">讀取中</strong>
+          </div>
+
+          <div>
+            <span>Autopilot</span>
+            <strong id="autopilot-status">讀取中</strong>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel">
+        <h2>目前最佳結果</h2>
+
+        <div class="status-grid">
+          <div>
+            <span>Objective mean</span>
+            <strong id="best-objective">—</strong>
+          </div>
+
+          <div>
+            <span>Mission duration</span>
+            <strong id="best-duration">—</strong>
+          </div>
+
+          <div>
+            <span>Successful runs</span>
+            <strong id="best-runs">—</strong>
+          </div>
+
+          <div>
+            <span>Signature</span>
+            <strong id="best-signature">—</strong>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="grid">
+      <article class="panel">
+        <h2>任務參數</h2>
+        <p id="parameter-source">參數載入中</p>
+
+        <div class="parameter-grid">
+          <label>
+            Survey speed alt
+            <input id="survey_speed_alt"
+              type="number" min="0.8" max="2.0" step="0.1">
+          </label>
+
+          <label>
+            Survey lead
+            <input id="survey_lead"
+              type="number" min="4" max="15" step="0.1">
+          </label>
+
+          <label>
+            Survey lead damper
+            <input id="survey_lead_damper"
+              type="number" min="0.5" max="2" step="0.1">
+          </label>
+
+          <label>
+            Capture radius
+            <input id="survey_capture_radius"
+              type="number" min="2" max="8" step="0.1">
+          </label>
+
+          <label>
+            Slip radius
+            <input id="survey_slip_radius"
+              type="number" min="8" max="25" step="0.1">
+          </label>
+
+          <label>
+            Return speed
+            <input id="return_speed"
+              type="number" min="1" max="3" step="0.1">
+          </label>
+        </div>
+
+        <button id="prepare-button">驗證並準備參數</button>
+      </article>
+
+      <article class="panel">
+        <h2>實驗控制</h2>
+
+        <div class="parameter-grid">
+          <label>
+            Time warp
+            <input id="warp"
+              type="number" min="1" max="100" value="10">
+          </label>
+
+          <label>
+            Timeout
+            <input id="timeout"
+              type="number" min="30" max="3600" value="180">
+          </label>
+
+          <label>
+            重複次數
+            <input id="repeats"
+              type="number" min="1" max="20" value="3">
+          </label>
+
+          <label>
+            容許失敗次數
+            <input id="max-failures"
+              type="number" min="1" max="10" value="2">
+          </label>
+        </div>
+
+        <div class="buttons">
+          <button id="single-start">開始單次實驗</button>
+          <button id="repeat-start">開始重複實驗</button>
+          <button id="experiment-stop" class="danger">
+            停止目前實驗
+          </button>
+          <button id="recover-button">安全復原</button>
+        </div>
+      </article>
+    </section>
+
+    <section class="grid">
+      <article class="panel">
+        <h2>自動最佳化</h2>
+
+        <label>
+          最多候選參數
+          <input id="max-candidates"
+            type="number" min="1" max="50" value="5">
+        </label>
+
+        <div class="buttons">
+          <button id="optimizer-start">開始最佳化</button>
+          <button id="optimizer-pause">暫停 Optimizer</button>
+          <button id="optimizer-resume">繼續 Optimizer</button>
+          <button id="optimizer-stop" class="danger">
+            停止 Optimizer
+          </button>
+        </div>
+
+        <h2 class="section-title">Autopilot</h2>
+
+        <label>
+          最多循環次數
+          <input id="max-cycles"
+            type="number" min="1" max="10" value="10">
+        </label>
+
+        <div class="buttons">
+          <button id="autopilot-start">啟動 Autopilot</button>
+          <button id="autopilot-pause">暫停 Autopilot</button>
+          <button id="autopilot-resume">繼續 Autopilot</button>
+          <button id="autopilot-stop" class="danger">
+            停止 Autopilot
+          </button>
+        </div>
+      </article>
+
+      <article class="panel">
+        <h2>MOOS-IvP 任務視圖</h2>
+        <p>
+          原生 pMarineViewer 即時畫面，控制動作仍由
+          Dashboard 安全路由執行。
+        </p>
+
+        <div class="viewer-toolbar">
+          <span>
+            Viewer：
+            <strong id="viewer-status">讀取中</strong>
+          </span>
+
+          <div class="button-row viewer-buttons">
+            <button id="viewer-start" type="button">
+              開啟 Viewer
+            </button>
+            <button id="viewer-restart" type="button">
+              重新連線
+            </button>
+            <button id="viewer-stop"
+              type="button" class="danger">
+              停止 Viewer
+            </button>
+            <button id="viewer-fullscreen"
+              type="button">
+              全螢幕
+            </button>
+          </div>
+        </div>
+
+        <div id="viewer-shell" class="viewer-shell">
+          <iframe
+            id="moos-viewer-frame"
+            title="MOOS-IvP pMarineViewer"
+            data-src="http://127.0.0.1:6080/vnc.html?autoconnect=true&amp;resize=scale&amp;view_only=true&amp;reconnect=true"
+            allowfullscreen>
+          </iframe>
+
+          <div id="viewer-placeholder"
+            class="viewer-placeholder">
+            Viewer 尚未啟動。請先啟動單次實驗，
+            再按「開啟 Viewer」。
+          </div>
+        </div>
+
+        <canvas id="mission-view"
+          width="900" height="480" hidden></canvas>
+      </article>
+    </section>
+
+    <section class="panel">
+      <h2>自然語言控制</h2>
+
+      <p>
+        指令只會轉換為固定格式 Action，
+        不會直接執行 Shell 指令。
+      </p>
+
+      <div class="command-row">
+        <input id="natural-command" type="text"
+          placeholder="例如：把 survey lead 改成 9">
+        <button id="natural-send">送出命令</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>操作紀錄</h2>
+      <div id="activity-log"></div>
+    </section>
+
+    <section class="emergency-panel">
+      <div>
+        <strong>Emergency Stop</strong>
+        <p>只在緊急情況下使用。</p>
+      </div>
+
+      <button id="emergency-stop" class="danger">
+        緊急停止
+      </button>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

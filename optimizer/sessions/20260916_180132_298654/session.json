@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "session_id": "20260916_180132_298654",
+  "status": "running",
+  "started_at": "2026-09-16T18:01:32+08:00",
+  "ended_at": null,
+  "max_candidates": 2,
+  "warp": 10,
+  "timeout": 180,
+  "improvement_threshold_percent": 0.5,
+  "confirmation_successful_runs": 3,
+  "maximum_consecutive_failures": 2,
+  "tested_candidates": 0,
+  "consecutive_failures": 0,
+  "candidates": [],
+  "best_before": null,
+  "best_after": null,
+  "error": null
+}

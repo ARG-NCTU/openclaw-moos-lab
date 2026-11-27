@@ -1,0 +1,151 @@
+{
+  "schema_version": 1,
+  "fleet_id": "triangle_four",
+  "warp": 3,
+  "shoreside": {
+    "moos_port": 9100,
+    "share_port": 9200
+  },
+  "boats": [
+    {
+      "name": "alpha",
+      "moos_port": 11001,
+      "share_port": 21001,
+      "color": "yellow",
+      "start": [
+        0,
+        -20
+      ],
+      "heading": 90.0,
+      "waypoints": [
+        [
+          0,
+          -20
+        ],
+        [
+          80,
+          -20
+        ],
+        [
+          40.0,
+          -80
+        ],
+        [
+          0,
+          -20
+        ]
+      ],
+      "return_point": [
+        0,
+        -20
+      ],
+      "speed": 1.2,
+      "return_speed": 2
+    },
+    {
+      "name": "bravo",
+      "moos_port": 11002,
+      "share_port": 21002,
+      "color": "cyan",
+      "start": [
+        200,
+        -20
+      ],
+      "heading": 90.0,
+      "waypoints": [
+        [
+          200,
+          -20
+        ],
+        [
+          280,
+          -20
+        ],
+        [
+          240.0,
+          -80
+        ],
+        [
+          200,
+          -20
+        ]
+      ],
+      "return_point": [
+        200,
+        -20
+      ],
+      "speed": 1.2,
+      "return_speed": 2
+    },
+    {
+      "name": "charlie",
+      "moos_port": 11003,
+      "share_port": 21003,
+      "color": "magenta",
+      "start": [
+        400,
+        -20
+      ],
+      "heading": 90.0,
+      "waypoints": [
+        [
+          400,
+          -20
+        ],
+        [
+          480,
+          -20
+        ],
+        [
+          440.0,
+          -80
+        ],
+        [
+          400,
+          -20
+        ]
+      ],
+      "return_point": [
+        400,
+        -20
+      ],
+      "speed": 1.2,
+      "return_speed": 2
+    },
+    {
+      "name": "delta",
+      "moos_port": 11004,
+      "share_port": 21004,
+      "color": "orange",
+      "start": [
+        600,
+        -20
+      ],
+      "heading": 90.0,
+      "waypoints": [
+        [
+          600,
+          -20
+        ],
+        [
+          680,
+          -20
+        ],
+        [
+          640.0,
+          -80
+        ],
+        [
+          600,
+          -20
+        ]
+      ],
+      "return_point": [
+        600,
+        -20
+      ],
+      "speed": 1.2,
+      "return_speed": 2
+    }
+  ]
+}

@@ -1,0 +1,589 @@
+#!/usr/bin/env python3
+
+import argparse
+import contextlib
+import datetime as dt
+import fcntl
+import json
+import os
+import re
+import subprocess
+import sys
+import uuid
+from pathlib import Path
+
+
+LAB_ROOT = Path(
+    os.environ.get(
+        "OPENCLAW_MOOS_LAB_ROOT",
+        Path.home() / "openclaw-moos-lab",
+    )
+).expanduser()
+
+DASHBOARD_DIR = LAB_ROOT / "dashboard"
+LOG_DIR = DASHBOARD_DIR / "logs"
+REQUEST_DIR = LOG_DIR / "requests"
+
+MOOS_LAB = LAB_ROOT / "bin" / "moos-lab"
+POLICY_PATH = LAB_ROOT / "config" / "parameter_policy.json"
+
+ACTION_LOCK_PATH = LOG_DIR / "action_router.lock"
+AUDIT_LOG_PATH = LOG_DIR / "action_audit.jsonl"
+
+REQUEST_ID_PATTERN = re.compile(r"^[A-Za-z0-9_-]{8,80}$")
+
+
+SIMPLE_ACTIONS = {
+    "get_status": {
+        "moos_action": "status",
+        "mutating": False,
+    },
+    "get_best": {
+        "moos_action": "best",
+        "mutating": False,
+    },
+    "get_guard_status": {
+        "moos_action": "guard-status",
+        "mutating": False,
+    },
+    "optimizer_pause": {
+        "moos_action": "pause",
+        "mutating": True,
+    },
+    "optimizer_stop": {
+        "moos_action": "stop",
+        "mutating": True,
+    },
+    "autopilot_status": {
+        "moos_action": "autopilot-status",
+        "mutating": False,
+    },
+    "autopilot_pause": {
+        "moos_action": "autopilot-pause",
+        "mutating": True,
+    },
+    "autopilot_resume": {
+        "moos_action": "autopilot-resume",
+        "mutating": True,
+    },
+    "autopilot_stop": {
+        "moos_action": "autopilot-stop",
+        "mutating": True,
+    },
+    "recover": {
+        "moos_action": "recover",
+        "mutating": True,
+    },
+    "emergency_stop": {
+        "moos_action": "emergency-stop",
+        "mutating": True,
+    },
+}
+
+
+def now():
+    return dt.datetime.now().astimezone().isoformat(
+        timespec="seconds"
+    )
+
+
+def read_json(path):
+    try:
+        value = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        raise ValueError(f"找不到檔案：{path}")
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"JSON 格式錯誤：{path}") from exc
+
+    if not isinstance(value, dict):
+        raise ValueError(f"JSON 根節點必須是 object：{path}")
+
+    return value
+
+
+def write_json_atomic(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    temporary = path.with_name(path.name + ".tmp")
+    temporary.write_text(
+        json.dumps(
+            value,
+            ensure_ascii=False,
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    temporary.replace(path)
+
+
+def append_audit(record):
+    LOG_DIR.mkdir(parents=True, exist_ok=True)
+
+    with AUDIT_LOG_PATH.open(
+        "a",
+        encoding="utf-8",
+    ) as stream:
+        stream.write(
+            json.dumps(
+                record,
+                ensure_ascii=False,
+                separators=(",", ":"),
+            )
+            + "\n"
+        )
+        stream.flush()
+
+
+def normalize_request_id(value):
+    if value is None:
+        return uuid.uuid4().hex
+
+    if not isinstance(value, str):
+        raise ValueError("request_id 必須是字串")
+
+    if not REQUEST_ID_PATTERN.fullmatch(value):
+        raise ValueError(
+            "request_id 只能包含英文字母、數字、"
+            "底線或連字號，長度必須為 8 到 80"
+        )
+
+    return value
+
+
+def require_integer(
+    request,
+    name,
+    default,
+    minimum,
+    maximum,
+):
+    value = request.get(name, default)
+
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise ValueError(f"{name} 必須是整數")
+
+    if value < minimum or value > maximum:
+        raise ValueError(
+            f"{name} 必須介於 {minimum} 和 {maximum}"
+        )
+
+    return value
+
+
+def validate_parameter_values(parameters):
+    if not isinstance(parameters, dict):
+        raise ValueError("parameters 必須是 JSON object")
+
+    policy = read_json(POLICY_PATH)
+    specifications = policy.get("parameters")
+
+    if not isinstance(specifications, dict):
+        raise ValueError(
+            "parameter_policy.json 缺少 parameters"
+        )
+
+    unknown = sorted(set(parameters) - set(specifications))
+
+    if unknown:
+        raise ValueError(
+            "不允許的參數：" + ", ".join(unknown)
+        )
+
+    validated = {}
+
+    for name, value in parameters.items():
+        specification = specifications[name]
+
+        if (
+            isinstance(value, bool)
+            or not isinstance(value, (int, float))
+        ):
+            raise ValueError(f"{name} 必須是數字")
+
+        number = float(value)
+        minimum = float(specification["minimum"])
+        maximum = float(specification["maximum"])
+
+        if number < minimum or number > maximum:
+            raise ValueError(
+                f"{name} 必須介於 "
+                f"{minimum} 和 {maximum}"
+            )
+
+        validated[name] = number
+
+    effective = {
+        name: float(specification["default"])
+        for name, specification in specifications.items()
+    }
+    effective.update(validated)
+
+    if (
+        effective["survey_slip_radius"]
+        < effective["survey_capture_radius"]
+    ):
+        raise ValueError(
+            "survey_slip_radius 不可小於 "
+            "survey_capture_radius"
+        )
+
+    return {
+        "provided": validated,
+        "effective": effective,
+    }
+
+
+def build_command(request):
+    action = request.get("action")
+
+    if not isinstance(action, str):
+        raise ValueError("action 必須是字串")
+
+    if action in SIMPLE_ACTIONS:
+        definition = SIMPLE_ACTIONS[action]
+
+        if action == "emergency_stop":
+            if (
+                request.get("confirmation")
+                != "EMERGENCY_STOP"
+            ):
+                raise ValueError(
+                    "Emergency Stop 必須提供 "
+                    'confirmation="EMERGENCY_STOP"'
+                )
+
+        return (
+            [
+                str(MOOS_LAB),
+                definition["moos_action"],
+            ],
+            definition["mutating"],
+        )
+
+    if action in {
+        "optimizer_start",
+        "optimizer_resume",
+    }:
+        max_candidates = require_integer(
+            request,
+            "max_candidates",
+            5,
+            1,
+            100,
+        )
+        warp = require_integer(
+            request,
+            "warp",
+            10,
+            1,
+            100,
+        )
+        timeout = require_integer(
+            request,
+            "timeout",
+            180,
+            10,
+            3600,
+        )
+
+        moos_action = (
+            "optimize-start"
+            if action == "optimizer_start"
+            else "resume"
+        )
+
+        return (
+            [
+                str(MOOS_LAB),
+                moos_action,
+                "--max-candidates",
+                str(max_candidates),
+                "--warp",
+                str(warp),
+                "--timeout",
+                str(timeout),
+            ],
+            True,
+        )
+
+    if action == "autopilot_start":
+        max_cycles = require_integer(
+            request,
+            "max_cycles",
+            10,
+            1,
+            10,
+        )
+
+        return (
+            [
+                str(MOOS_LAB),
+                "autopilot-start",
+                "--max-cycles",
+                str(max_cycles),
+            ],
+            True,
+        )
+
+    raise ValueError(f"不支援的 action：{action}")
+
+
+def run_moos_command(command):
+    if not MOOS_LAB.is_file():
+        raise ValueError(
+            f"找不到受控入口：{MOOS_LAB}"
+        )
+
+    try:
+        completed = subprocess.run(
+            command,
+            cwd=LAB_ROOT,
+            text=True,
+            capture_output=True,
+            timeout=35,
+            shell=False,
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise ValueError("動作執行逾時") from exc
+
+    stdout = completed.stdout or ""
+    stderr = completed.stderr or ""
+
+    try:
+        document = json.loads(stdout)
+    except json.JSONDecodeError:
+        document = None
+
+    if not isinstance(document, dict):
+        return {
+            "ok": False,
+            "returncode": completed.returncode,
+            "error": "moos-lab 未回傳有效 JSON",
+            "stdout": stdout[-2000:],
+            "stderr": stderr[-2000:],
+        }
+
+    return {
+        "ok": completed.returncode == 0,
+        "returncode": completed.returncode,
+        "data": document,
+        "stderr": stderr[-2000:] if stderr else "",
+    }
+
+
+@contextlib.contextmanager
+def action_lock(enabled):
+    if not enabled:
+        yield
+        return
+
+    LOG_DIR.mkdir(parents=True, exist_ok=True)
+
+    with ACTION_LOCK_PATH.open(
+        "a+",
+        encoding="utf-8",
+    ) as lock_file:
+        try:
+            fcntl.flock(
+                lock_file.fileno(),
+                fcntl.LOCK_EX | fcntl.LOCK_NB,
+            )
+        except BlockingIOError as exc:
+            raise ValueError(
+                "另一個控制動作正在執行，請稍後再試"
+            ) from exc
+
+        try:
+            yield
+        finally:
+            fcntl.flock(
+                lock_file.fileno(),
+                fcntl.LOCK_UN,
+            )
+
+
+def route(request):
+    started_at = now()
+    request_id = None
+    action = None
+
+    try:
+        if not isinstance(request, dict):
+            raise ValueError("請求必須是 JSON object")
+
+        request_id = normalize_request_id(
+            request.get("request_id")
+        )
+        action = request.get("action")
+
+        REQUEST_DIR.mkdir(
+            parents=True,
+            exist_ok=True,
+        )
+
+        receipt_path = REQUEST_DIR / (
+            request_id + ".json"
+        )
+
+        if receipt_path.is_file():
+            previous = read_json(receipt_path)
+            previous["duplicate"] = True
+            return previous
+
+        if action == "get_parameter_policy":
+            result = {
+                "ok": True,
+                "request_id": request_id,
+                "action": action,
+                "started_at": started_at,
+                "ended_at": now(),
+                "data": read_json(POLICY_PATH),
+            }
+
+            write_json_atomic(
+                receipt_path,
+                result,
+            )
+
+            append_audit(
+                {
+                    "timestamp": now(),
+                    "request_id": request_id,
+                    "action": action,
+                    "ok": True,
+                }
+            )
+
+            return result
+
+        if action == "validate_parameters":
+            validation = validate_parameter_values(
+                request.get("parameters")
+            )
+
+            result = {
+                "ok": True,
+                "request_id": request_id,
+                "action": action,
+                "started_at": started_at,
+                "ended_at": now(),
+                "data": validation,
+            }
+
+            write_json_atomic(
+                receipt_path,
+                result,
+            )
+
+            append_audit(
+                {
+                    "timestamp": now(),
+                    "request_id": request_id,
+                    "action": action,
+                    "ok": True,
+                    "parameters": validation["provided"],
+                }
+            )
+
+            return result
+
+        command, mutating = build_command(request)
+
+        with action_lock(mutating):
+            command_result = run_moos_command(command)
+
+        result = {
+            "ok": command_result["ok"],
+            "request_id": request_id,
+            "action": action,
+            "started_at": started_at,
+            "ended_at": now(),
+            "result": command_result,
+        }
+
+        write_json_atomic(
+            receipt_path,
+            result,
+        )
+
+        append_audit(
+            {
+                "timestamp": now(),
+                "request_id": request_id,
+                "action": action,
+                "ok": result["ok"],
+                "returncode": command_result.get(
+                    "returncode"
+                ),
+            }
+        )
+
+        return result
+
+    except (ValueError, OSError) as exc:
+        result = {
+            "ok": False,
+            "request_id": request_id,
+            "action": action,
+            "started_at": started_at,
+            "ended_at": now(),
+            "error": str(exc),
+        }
+
+        append_audit(
+            {
+                "timestamp": now(),
+                "request_id": request_id,
+                "action": action,
+                "ok": False,
+                "error": str(exc),
+            }
+        )
+
+        return result
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Safe Dashboard action router"
+    )
+    parser.add_argument(
+        "request",
+        help="JSON request object",
+    )
+    args = parser.parse_args()
+
+    try:
+        request = json.loads(args.request)
+    except json.JSONDecodeError as exc:
+        print(
+            json.dumps(
+                {
+                    "ok": False,
+                    "error": (
+                        "request 不是有效 JSON："
+                        + str(exc)
+                    ),
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
+        return 2
+
+    result = route(request)
+
+    print(
+        json.dumps(
+            result,
+            ensure_ascii=False,
+            indent=2,
+        )
+    )
+
+    return 0 if result.get("ok") else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "strategy": "coordinate_search_v1",
+  "active_parameters": [
+    "survey_speed_alt",
+    "survey_lead",
+    "survey_lead_damper",
+    "survey_capture_radius",
+    "survey_slip_radius",
+    "return_speed"
+  ],
+  "steps": {
+    "survey_speed_alt": 0.1,
+    "survey_lead": 1.0,
+    "survey_lead_damper": 0.25,
+    "survey_capture_radius": 0.5,
+    "survey_slip_radius": 1.0,
+    "return_speed": 0.25
+  },
+  "direction_order": [
+    "increase",
+    "decrease"
+  ],
+  "initial_runs_per_candidate": 1,
+  "confirmation_successful_runs": 3,
+  "minimum_improvement_percent": 0.5,
+  "maximum_consecutive_failures": 2
+}

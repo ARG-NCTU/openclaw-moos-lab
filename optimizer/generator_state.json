@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "status": "candidate_generated",
+  "generated_at": "2026-10-05T01:02:09+08:00",
+  "candidate_name": "auto_20261005_010209_277665_survey_lead_damper_dec",
+  "candidate_file": "/home/arg-4090/openclaw-moos-lab/config/candidates/auto/auto_20261005_010209_277665_survey_lead_damper_dec.json",
+  "next_candidate_file": "/home/arg-4090/openclaw-moos-lab/config/candidates/next_candidate.json",
+  "parent_signature": "83af2cb4b851",
+  "candidate_signature": "b3ab5a6ebe53",
+  "changed_parameter": "survey_lead_damper",
+  "direction": "decrease",
+  "old_value": 1.0,
+  "new_value": 0.75
+}

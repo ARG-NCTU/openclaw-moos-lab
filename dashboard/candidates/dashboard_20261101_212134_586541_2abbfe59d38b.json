@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "name": "dashboard_20261101_212134_586541_2abbfe59d38b",
+  "generated_at": "2026-11-01T21:21:34+08:00",
+  "generator": "dashboard_manual_v1",
+  "parent_signature": null,
+  "parameter_signature": "2abbfe59d38b",
+  "parameters": {
+    "survey_speed_alt": 2.0,
+    "survey_lead": 8.0,
+    "survey_lead_damper": 1.0,
+    "survey_capture_radius": 5.0,
+    "survey_slip_radius": 15.0,
+    "return_speed": 3.0
+  },
+  "mission_id": "triangle_demo",
+  "mission_context": "triangle_demo_6d38b8e29e29"
+}

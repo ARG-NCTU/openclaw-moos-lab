@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "name": "auto_20261005_004404_465289_survey_capture_radius_dec",
+  "generated_at": "2026-10-05T00:44:04+08:00",
+  "generator": "coordinate_search_v1",
+  "parent_signature": "8737cd56a5e3",
+  "changed_parameter": "survey_capture_radius",
+  "direction": "decrease",
+  "step": 0.5,
+  "parameter_signature": "f4756669b89e",
+  "parameters": {
+    "survey_speed_alt": 1.5,
+    "survey_lead": 8.0,
+    "survey_lead_damper": 1.0,
+    "survey_capture_radius": 4.5,
+    "survey_slip_radius": 15.0,
+    "return_speed": 2.0
+  }
+}
