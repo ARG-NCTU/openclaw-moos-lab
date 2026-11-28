@@ -332,3 +332,19 @@ def handle_request(request):
 def worker(job, message, reservation):
     return _question_worker(job, message, reservation,
                             _question_module_sys.modules[__name__])
+
+
+# MOOS_SKILLS_V1
+_handle_before_skill_split = handle_request
+
+
+def handle_request(request):
+    result = _handle_before_skill_split(request)
+    if isinstance(request, dict) and request.get('op') == 'health' and isinstance(result, dict):
+        from moos_skill_catalog import REVISION, NAMES
+        result['skills_revision'] = REVISION
+        result['skill_module_count'] = len(NAMES)
+        result['skill_loading'] = 'on_demand_instructions'
+    return result
+# END_MOOS_SKILLS_V1
+

@@ -86,52 +86,8 @@ def example(request_id):
 
 
 def guide(job_id):
-    entrance = shlex.join([sys.executable, str(ROOT / "dashboard/moos_chat_tool.py")])
-    single = json.dumps(example(job_id + "-run"), ensure_ascii=False)
-    fleet = {"op": "fleet_run", "request_id": job_id + "-fleet-run",
-             "plan": {"fleet_id": "triangle_four", "warp": 3,
-                      "triangle": {"count": 4, "origin": [0, -20], "spacing": [200, 0],
-                                   "width": 80, "height": 60, "speed": 1.2, "return_speed": 2}},
-             "timeout": 300, "viewer": True}
-    preview = {"op": "fleet_preview", "request_id": job_id + "-fleet-preview", "plan": fleet["plan"]}
-    return (
-        "\n【本輪已接入的 MOOS 工具：fleet_chat_v1】\n"
-        "本介面只接受最後文字追問，不使用任何 Ask User 互動提問工具。\n"
-        "fleet_preview 必須帶完整 plan；預覽範例：" + json.dumps(preview, ensure_ascii=False) + "\n"
-        "舊說明的『只支援單船』已過期。使用既有 exec 呼叫以下受控 JSON 入口，"
-        "由 Action Router 執行；不可自行修改原始檔或另開 pAntler。\n"
-        "工具入口：" + entrance + " 'JSON'；亦可把 JSON 從 stdin 傳入。\n"
-        "一般聊天、詢問可不可行、假設或規劃都不代表啟動授權。"
-        "明確要求開始時可直接執行；必要資訊矛盾或目標不明時才追問。\n"
-        "單船 op：list / create / select / start / run / status / parameters / viewer_start / viewer_status。"
-        "單船 run 的格式範例：" + single + "\n"
-        "多船 op：fleet_preview 驗證並預覽不建立；fleet_create 建立版本不啟動；"
-        "fleet_run 建立後啟動；fleet_list 列版本；fleet_get 讀 fleet_dir 的航線；"
-        "fleet_start 啟動 fleet_dir；fleet_status 查本輪各船；fleet_stop 停止指定 job_id。\n"
-        "多船範例（只示範格式，並非使用者授權）：" + json.dumps(fleet, ensure_ascii=False) + "\n"
-        "plan 必須含 fleet_id，另選 triangle 或 boats。triangle 支援 count、origin[x,y]、spacing[dx,dy]、"
-        "width、height、speed、return_speed、names。triangle 的已驗證範例為 80×60m、起點(0,-20)、"
-        "船間平移(200,0)m；未指定幾何時可沿用這個範例並明說採用的設定。"
-        "目前對話入口允許 1 至 64 艘，64 是資源檢查上限，未代表實測規模。\n"
-        "自訂每船航線使用 boats:[{name,start:[x,y],waypoints:[[x,y],...],return_point:[x,y],"
-        "speed,return_speed,heading,color},...]。return_point 可省略以用起點，"
-        "heading/color 亦可省略；速度預設1.2、返航2m/s；warp預設3、timeout預設300實際秒。"
-        "座標單位公尺。工具會分配每船連接埠，不能將多船船數放到單船 parameters。\n"
-        "『先規劃、不要開始』使用 fleet_preview；『建立但先別跑』使用 fleet_create。"
-        "『照剛才的開始』優先使用前文已建立版本的 fleet_dir；若只有預覽計畫，"
-        "沿用同一份 plan 執行 fleet_run，不能換成範例設定。"
-        "若需要更多船或修改某船航線，先 fleet_get 讀完整設定再建立新版，不能改執行快照。\n"
-        "『現在進度／跑完了嗎』查 fleet_status；不要只查單船 status。"
-        "停止多船前先查 fleet_status，fleet_stop 必須帶該次 job_id，"
-        "工作 ID 改變會拒絕停止其他任務。不得默默用 experiment_stop 代替 fleet_stop。\n"
-        "所有工具呼叫（包含預覽與查詢）都帶 request_id=" + job_id + " 加 -fleet-run/-fleet-create/-fleet-start/-fleet-stop 等後綴；"
-        "同一操作重試沿用識別碼，同識別碼不得換內容。"
-        "查詢使用新請求；工具 ok=false 時說明失敗，不能聲稱成功。\n"
-        "啟動回傳 starting/running 不等於完成；逐船 MISSION=complete 才是完成證據。"
-        "本輪初始快照早於工具操作，操作後重新查詢，以工具回執為準。"
-        "Viewer 會在任務完成後保留，Viewer active 也不代表船仍航行。"
-        "目前多船僅支援獨立 waypoint 航行，尚無船間避碰、協同或多船最佳化。\n"
-    )
+    from moos_skill_catalog import guide as modular_guide
+    return modular_guide(job_id)
 
 
 def call(action, request_id=None):
@@ -589,6 +545,29 @@ def run(request):
     except (OSError, ValueError, TypeError) as exc:
         result["evidence_journal_error"] = str(exc)
     return result
+
+
+
+# MOOS_SKILLS_V1
+_run_before_skill_split = run
+
+
+def run(request):
+    if isinstance(request, dict) and request.get('op') == 'skill_read':
+        try:
+            from moos_skill_catalog import read_skill
+            return read_skill(request)
+        except Exception as exc:
+            return {'ok': False, 'op': 'skill_read', 'error': str(exc)}
+    result = _run_before_skill_split(request)
+    if (isinstance(request, dict) and request.get('op', 'describe') == 'describe'
+            and result.get('ok')):
+        from moos_skill_catalog import REVISION, metadata
+        result['skills_revision'] = REVISION
+        result['skills'] = metadata()
+        result['operations'] = list(result.get('operations', [])) + ['skill_read']
+    return result
+# END_MOOS_SKILLS_V1
 
 
 if __name__ == "__main__":
