@@ -25,6 +25,7 @@ import socket
 import subprocess
 import time
 from pathlib import Path
+from viewer_interactive import REVISION as VIEWER_REVISION, prepare_web_root, runtime_status
 
 
 LAB_ROOT = Path(
@@ -147,13 +148,7 @@ def wait_for_port(port, timeout):
 
 
 def viewer_url():
-    return (
-        f"http://127.0.0.1:{WEB_PORT}/vnc.html"
-        "?autoconnect=true"
-        "&resize=scale"
-        "&view_only=true"
-        "&reconnect=true"
-    )
+    return f"http://127.0.0.1:{WEB_PORT}/moos-viewer.html?view_only=true"
 
 
 def get_status():
@@ -168,6 +163,7 @@ def get_status():
             "any_active": False,
             "url": viewer_url(),
             "processes": {},
+            **runtime_status(None, {}, {}, WEB_PORT),
         }
 
     processes = state.get("processes", {})
@@ -201,7 +197,7 @@ def get_status():
         if status_name == "running":
             status_name = "stopped"
 
-    return {
+    result = {
         "ok": True,
         "schema_version": 1,
         "status": status_name,
@@ -220,6 +216,8 @@ def get_status():
         "community": state.get("community"),
         "processes": process_status,
     }
+    result.update(runtime_status(state, processes, process_status, WEB_PORT))
+    return result
 
 
 def require_components():
@@ -328,6 +326,14 @@ def viewer_lock():
 
 
 def prepare_viewer_mission(mission_file=None):
+    if mission_file is None:
+        import fleet_service
+        active_fleet = fleet_service.status()
+        prior = (load_state() or {}).get("mission_source")
+        if active_fleet.get("active"):
+            mission_file = active_fleet["job"]["shoreside_mission"]
+        elif isinstance(prior, str) and Path(prior).is_file():
+            mission_file = prior
     source = Path(mission_file or MISSION_FILE).expanduser().resolve()
     roots = [LAB_ROOT / "missions", LAB_ROOT / "runs"]
     if not source.is_file() or not any(source.is_relative_to(root.resolve()) for root in roots):
@@ -365,7 +371,8 @@ def _start_viewer_unlocked(mission_file=None):
     selected = prepare_viewer_mission(mission_file)
     existing = get_status()
     previous = load_state() or {}
-    if existing["active"] and previous.get("mission_sha256") == selected["sha256"]:
+    if (existing["active"] and previous.get("mission_sha256") == selected["sha256"]
+            and existing.get("interactive_supported")):
         previous["mission_source"] = selected["source"]
         save_json(STATE_PATH, previous)
         existing = get_status()
@@ -392,6 +399,7 @@ def _start_viewer_unlocked(mission_file=None):
             f"Web port {WEB_PORT} 已被使用"
         )
 
+    web_root = prepare_web_root(LAB_ROOT, NOVNC_ROOT)
     environment = os.environ.copy()
     environment["DISPLAY"] = DISPLAY_NAME
 
@@ -440,7 +448,6 @@ def _start_viewer_unlocked(mission_file=None):
                 "-forever",
                 "-shared",
                 "-nopw",
-                "-viewonly",
                 "-noxdamage",
                 "-rfbport",
                 str(VNC_PORT),
@@ -457,7 +464,7 @@ def _start_viewer_unlocked(mission_file=None):
             "websockify",
             [
                 WEBSOCKIFY,
-                f"--web={NOVNC_ROOT}",
+                f"--web={web_root}",
                 f"127.0.0.1:{WEB_PORT}",
                 f"127.0.0.1:{VNC_PORT}",
             ],
@@ -497,7 +504,9 @@ def _start_viewer_unlocked(mission_file=None):
         "vnc_port": VNC_PORT,
         "web_port": WEB_PORT,
         "url": viewer_url(),
-        "view_only": True,
+        "view_only": False,
+        "viewer_revision": VIEWER_REVISION,
+        "default_view_only": True,
         "processes": processes,
     }
 

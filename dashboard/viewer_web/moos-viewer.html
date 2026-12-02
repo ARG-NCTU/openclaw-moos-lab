@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MOOS 原生互動 Viewer</title>
+  <link rel="stylesheet" href="moos-viewer.css">
+</head>
+<body>
+  <header>
+    <strong>pMarineViewer</strong>
+    <span id="connection" role="status">正在連線…</span>
+    <button id="mode" type="button" disabled>切換操作模式</button>
+    <button id="reconnect" type="button">重新連線</button>
+    <span id="mode-state">觀看模式</span>
+  </header>
+  <div id="screen" aria-label="原生 pMarineViewer 遠端畫面"></div>
+  <footer>操作時先點一下原生畫面。i／o 縮放，方向鍵平移；原生任務按鈕會直接影響 MOOS。</footer>
+  <script type="module" src="moos-viewer.js"></script>
+</body>
+</html>

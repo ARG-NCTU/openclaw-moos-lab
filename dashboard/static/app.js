@@ -1066,6 +1066,14 @@ function renderViewer(responseDocument) {
     return;
   }
 
+  if (window.MoosViewerControls) {
+    const shell = document.getElementById("viewer-shell");
+    window.MoosViewerControls.attach(frame, shell).update(data);
+    statusElement.textContent = data?.status || "unknown";
+    placeholder.hidden = data?.active === true;
+    return;
+  }
+
   const status = data?.status || "unknown";
   const active = data?.active === true;
 

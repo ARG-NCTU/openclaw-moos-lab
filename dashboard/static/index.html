@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>MOOS-IvP Autonomous Lab</title>
   <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/viewer-controls.css?v=viewer_interactive_v1">
 <link rel="stylesheet" href="/chat-ui.css">
 </head>
 
@@ -204,8 +205,8 @@
       <article class="panel">
         <h2>MOOS-IvP 任務視圖</h2>
         <p>
-          原生 pMarineViewer 即時畫面，控制動作仍由
-          Dashboard 安全路由執行。
+          原生 pMarineViewer 即時畫面，可切換觀看／操作模式。
+          操作原生任務按鈕會直接影響 MOOS。
         </p>
 
         <div class="viewer-toolbar">
@@ -219,7 +220,7 @@
               開啟 Viewer
             </button>
             <button id="viewer-restart" type="button">
-              重新連線
+              重新啟動 Viewer
             </button>
             <button id="viewer-stop"
               type="button" class="danger">

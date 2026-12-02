@@ -1,0 +1,62 @@
+{
+  "revision": "viewer_interactive_v1",
+  "status": "installed",
+  "backup": "/home/arg-4090/openclaw-moos-lab/backups/viewer_interactive_v1_20261202_103825_0a5ba0e4",
+  "changes": {
+    "dashboard/static/app.js": {
+      "before": "a8cedc6105e93073de9d55eabcec1390c3d0358cd9fc1084a348f4b21ad5882f",
+      "after": "e8a49e8550c476ab6fc15d7400f33e2fb6f746ad97b54bfbaa92557833beb9d1",
+      "mode": 436
+    },
+    "dashboard/static/chat-viewer.js": {
+      "before": "7806a53e13ce4fdd99c5b211f1c60ae44b36e1bfe12291a04334290bf5dbe519",
+      "after": "d3e12c493c34185834e805d6ae13ab2cc2d0cb67ba8bb05ba3ea4b4e74f7a898",
+      "mode": 436
+    },
+    "dashboard/static/chat.html": {
+      "before": "aca3704d9147ba9dfffdeabb4fdfed2449d5aae5f72140e705f54a8c7db5ac24",
+      "after": "b0d98c652c5e632260352e29e922b93a207e6364d7878e6013944f8560ef03f4",
+      "mode": 436
+    },
+    "dashboard/static/index.html": {
+      "before": "1c30f1d6278ef6f8c52002f6343914f0365989f1be38d7cc8bbf99953aafd58e",
+      "after": "6e4d8cef00b804fdf802ea67b1e256b34abf3ef1d3be890954e857eb167af707",
+      "mode": 436
+    },
+    "dashboard/static/viewer-controls.css": {
+      "before": null,
+      "after": "8942afcde4cc1a3baf6afeef5cc07d049f681058b9a3c5b6bd60804488ccde63",
+      "mode": 420
+    },
+    "dashboard/static/viewer-controls.js": {
+      "before": null,
+      "after": "e910b7eaf9837529bedee3b21243d543e06de0719a56f7743cdc971e8cd13ab4",
+      "mode": 420
+    },
+    "dashboard/viewer_interactive.py": {
+      "before": null,
+      "after": "b6816464ed736ad39d9f99081ae6a11436a19e415110809cba574c50e9b1abba",
+      "mode": 420
+    },
+    "dashboard/viewer_service.py": {
+      "before": "158007b5ae33a2ed201e5fed87c9a51e0b852e3cc2ea2756485f1d7cae9da36d",
+      "after": "a8ed719175dbe48071dcac1d56a3872972dd937dfd29cc941bbc5e7de0eabcba",
+      "mode": 509
+    },
+    "dashboard/viewer_web/moos-viewer.css": {
+      "before": null,
+      "after": "5b17de19265041463bcda372b9cdbea46a426123db1fe9a889682f3e63f06789",
+      "mode": 420
+    },
+    "dashboard/viewer_web/moos-viewer.html": {
+      "before": null,
+      "after": "4c7cc243bea522207a004172c8629046256bfd698f9151556aa456c2d82f85f6",
+      "mode": 420
+    },
+    "dashboard/viewer_web/moos-viewer.js": {
+      "before": null,
+      "after": "702bcfb8d2e899f3326041baecef5247bf78195a86251934807fc7ad75d8f4ca",
+      "mode": 420
+    }
+  }
+}
