@@ -1,0 +1,17 @@
+{
+  "revision": "moos_reply_completion_v1",
+  "status": "installed",
+  "backup": "/home/arg-4090/openclaw-moos-lab/backups/moos_reply_completion_v1_20261203_180159_f73c4603",
+  "changes": {
+    "dashboard/chat_bridge.py": {
+      "before": "6785d259e2b2abfe18a8cb113bbefc67db0fd1d00b2b1c9778d9fc997fae7f6c",
+      "after": "39f5eb5884ab71414c526bb4660819e0ba9f0a4e66a144088e01bcf9e1a81dea",
+      "mode": 420
+    },
+    "dashboard/chat_questions.py": {
+      "before": "59cc459ec79de01572c5ec8ed6b702ee7d801a3dcaeadd047df48e22ca72d065",
+      "after": "8d0005cace68a60986b0ac162432e739b404ddd6d7b7421d117cfad93f350580",
+      "mode": 420
+    }
+  }
+}

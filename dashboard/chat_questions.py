@@ -406,8 +406,10 @@ def handle(request, previous, chat):
                         return {'ok': False, 'error': '原對話仍有待回答問題，請先在問題卡片回答；未建立第二個操作請求。'}
         result = previous(request)
         if op == 'health' and result.get('ok'):
+            from chat_bridge import COMPLETION_REVISION
             result['question_bridge_revision'] = REVISION
             result['question_transport'] = 'gateway_question_rpc'
+            result['reply_completion_revision'] = COMPLETION_REVISION
         return result
     except (ValueError, OSError) as exc:
         return {'ok': False, 'error': str(exc)}
@@ -437,6 +439,13 @@ def worker(job, message, reservation, chat):
         stdout = output.read_text(encoding='utf-8', errors='replace')
         packet = parse_response(stdout)
         facts = summary(job['job_id'])
+        if packet.get('truncated'):
+            budget = packet.get('token_budget') or {}
+            detail = ('；最後一次模型呼叫 input={input}、output={output}、context={context_tokens}'
+                      .format(**budget) if all(k in budget for k in ('input', 'output', 'context_tokens')) else '')
+            raise ValueError('模型因 token／長度上限中斷（length）' + detail +
+                             '。本輪回覆不完整；操作是否成功須依工具回執與最新工作狀態確認。'
+                             '系統未自動續跑或重送，請先查詢狀態。')
         if packet['question_failed']:
             reply = packet['reply'] or '龍蝦提出了互動問題。下方會同步原問題；若已過期，會明確顯示，請勿重送啟動。'
             status, notice = 'needs_reply', '請查看聊天室下方的問題卡片；提交答案會回到原問題，不會重送操作。'
@@ -459,7 +468,13 @@ def worker(job, message, reservation, chat):
         error = ('等候原回合逾時；工具結果與原提問仍可查詢，未重送任務。'
                  if isinstance(exc, subprocess.TimeoutExpired) else str(exc))
         with chat.MUTEX:
-            job.update(status='unknown', reply=packet.get('reply') if packet else None,
+            partial = packet.get('reply') if packet else None
+            if packet and packet.get('truncated'):
+                job['reply_completion'] = {key: packet.get(key) for key in
+                                           ('truncated', 'stop_reasons', 'token_budget')}
+                partial = ('⚠️ 本輪模型回覆因長度限制中斷；下方是未完成的部分文字，'
+                           '不代表已啟動或完成任務。請以工具回執與工作狀態為準。\n\n' + partial) if partial else error
+            job.update(status='unknown', reply=partial,
                        error=error, notice=error, tool_summary=facts or None, ended_at=chat.stamp())
             chat.save(job)
     finally:

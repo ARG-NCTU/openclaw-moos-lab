@@ -12,6 +12,38 @@ ROOT = Path(os.environ.get('OPENCLAW_MOOS_LAB_ROOT', Path(__file__).resolve().pa
 STORE = ROOT / 'dashboard/logs/chat_turns'
 TURN = re.compile(r'^([a-f0-9]{32})(?:[-_][A-Za-z0-9_-]+)?$')
 DIAGNOSTIC = re.compile(r'[^\w]*(?:ask[ _-]*user|askuserquestion|request_user_input)\s*(?:failed|failure|unavailable|not supported|error)[^\w]*', re.I)
+COMPLETION_REVISION = 'reply_completion_v1'
+LENGTH_REASONS = {'length', 'max_tokens', 'max_output_tokens', 'max_completion_tokens', 'token_limit'}
+
+
+def completion_info(document, result, texts):
+    """Use terminal metadata before transport success; never infer action outcomes."""
+    meta = result.get('meta')
+    meta = meta if isinstance(meta, dict) else {}
+    completion = meta.get('completion')
+    completion = completion if isinstance(completion, dict) else {}
+    reasons = []
+    for source in (document, result, meta, completion):
+        for key in ('stopReason', 'finishReason', 'stop_reason', 'finish_reason'):
+            value = source.get(key)
+            if isinstance(value, str):
+                reasons.append(value.lower())
+    truncated = any(reason in LENGTH_REASONS for reason in reasons)
+    # Compatibility with a CLI which emits its own truncation payload only.
+    # A quotation embedded in an ordinary answer is not sufficient evidence.
+    truncated = truncated or any(re.fullmatch(
+        r"(?:⚠️?\s*)?Reply truncated at the model's output token limit\. "
+        r"The text above is partial [—-] ask to continue it\.", text.strip()) for text in texts)
+    agent = meta.get('agentMeta')
+    agent = agent if isinstance(agent, dict) else {}
+    usage = agent.get('lastCallUsage')
+    usage = usage if isinstance(usage, dict) else {}
+    budget = {key: usage[key] for key in ('input', 'output', 'total')
+              if isinstance(usage.get(key), (int, float)) and not isinstance(usage.get(key), bool)}
+    if isinstance(agent.get('contextTokens'), int):
+        budget['context_tokens'] = agent['contextTokens']
+    return {'truncated': bool(truncated), 'stop_reasons': list(dict.fromkeys(reasons)),
+            'token_budget': budget}
 
 
 def is_question_diagnostic(text):
@@ -55,9 +87,11 @@ def parse_response(stdout):
     else:
         reply = '\n\n'.join(dict.fromkeys(normal))
     meta = result.get('meta') or {}
-    incomplete = (document.get('ok') is False or document.get('status') in {'error', 'timeout', 'failed'} or
+    completion = completion_info(document, result, texts)
+    incomplete = (completion['truncated'] or document.get('ok') is False or document.get('status') in {'error', 'timeout', 'failed'} or
                   isinstance(meta, dict) and bool(meta.get('error') or meta.get('aborted')))
-    return {'reply': reply, 'question_failed': question_failed, 'incomplete': bool(incomplete)}
+    return {'reply': reply, 'question_failed': question_failed, 'incomplete': bool(incomplete),
+            **completion}
 
 
 def record_tool(request, result):
