@@ -1404,5 +1404,34 @@ def main():
     return 0 if result.get("ok") else 1
 
 
+# CHAT_ACTION_SCOPE_V1
+_route_without_chat_scope = route
+
+
+def route(request):
+    from chat_action_scope import enforce_action, check_create_preflight
+    try:
+        enforce_action(LAB_ROOT, request)
+        check_create_preflight(LAB_ROOT, request)
+    except (ValueError, OSError, TypeError, KeyError) as exc:
+        result = {"ok": False, "error_code": "chat_scope_denied", "error": str(exc),
+                  "action": request.get("action") if isinstance(request, dict) else None,
+                  "request_id": request.get("request_id") if isinstance(request, dict) else None,
+                  "started_at": now(), "ended_at": now()}
+        append_audit({"timestamp": now(), "request_id": result["request_id"],
+                      "action": result["action"], "ok": False, "blocked": True,
+                      "error_code": "chat_scope_denied", "error": str(exc)})
+    else:
+        result = _route_without_chat_scope(request)
+    try:
+        from chat_bridge import record_tool
+        if isinstance(request, dict):
+            record_tool({**request, "op": request.get("action")}, result)
+    except (OSError, ValueError, TypeError) as exc:
+        result["evidence_journal_error"] = str(exc)
+    return result
+# END_CHAT_ACTION_SCOPE_V1
+
+
 if __name__ == "__main__":
     raise SystemExit(main())

@@ -443,11 +443,11 @@ def _run_existing(request):
         }
 
     if op in {"fleet_preview", "fleet_get"}:
-        return call({"action": op, **{key: request[key] for key in FIELDS[op]}})
+        return call({"action": op, **{key: request[key] for key in FIELDS[op]}}, request.get("request_id"))
     if op in READ:
         return call({
             "action": READ[op],
-        })
+        }, request.get("request_id"))
 
     rid = request.get("request_id")
 
@@ -568,6 +568,23 @@ def run(request):
         result['operations'] = list(result.get('operations', [])) + ['skill_read']
     return result
 # END_MOOS_SKILLS_V1
+
+
+# CHAT_ACTION_SCOPE_V1
+_run_without_chat_scope = run
+
+
+def run(request):
+    from chat_action_scope import enforce_tool
+    try:
+        enforce_tool(ROOT, request)
+    except (ValueError, OSError, TypeError, KeyError) as exc:
+        result = {"ok": False, "error_code": "chat_scope_denied", "error": str(exc)}
+        from chat_bridge import record_tool
+        record_tool(request, result)
+        return result
+    return _run_without_chat_scope(request)
+# END_CHAT_ACTION_SCOPE_V1
 
 
 if __name__ == "__main__":

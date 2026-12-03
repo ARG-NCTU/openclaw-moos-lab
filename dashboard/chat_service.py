@@ -62,6 +62,9 @@ def job_path(job_id):
 
 
 def save(job):
+    from chat_action_scope import reconcile_reply, close_turn
+    reconcile_reply(ROOT, job)
+    close_turn(ROOT, job)
     STORE.mkdir(parents=True, exist_ok=True, mode=0o700)
     fd, temporary = tempfile.mkstemp(prefix=".chat-", dir=STORE)
 
@@ -109,6 +112,7 @@ def public(job):
         "ended_at",
         "tool_summary",
         "notice",
+        "action_scope",
     )
 
     result = {"ok": True, **{key: job.get(key) for key in fields}}
@@ -224,6 +228,9 @@ def handle_request(request):
                 )
 
             message = message.strip()
+            requested_scope = request.get("execution_scope", "auto")
+            from chat_action_scope import classify, prepare_turn
+            classify(message, requested_scope)  # Validate before any worker is created.
             conversation = request.get("conversation_id")
             job_id = request.get("request_id")
 
@@ -239,7 +246,7 @@ def handle_request(request):
 
                 if (
                     previous.get("fingerprint")
-                    != fingerprint
+                    != fingerprint or previous.get("execution_scope_input", "auto") != requested_scope
                 ):
                     raise ValueError(
                         "相同 request_id 不可用於不同訊息"
@@ -278,6 +285,8 @@ def handle_request(request):
                 "job_id": job_id,
                 "conversation_id": conversation,
                 "fingerprint": fingerprint,
+                "user_message": message,
+                "execution_scope_input": requested_scope,
                 "owner": BOOT,
                 "status": "queued",
                 "reply": None,
@@ -287,6 +296,7 @@ def handle_request(request):
             }
 
             try:
+                job["action_scope"] = prepare_turn(ROOT, job_id, message, requested_scope)
                 save(job)
 
                 threading.Thread(
@@ -348,3 +358,24 @@ def handle_request(request):
     return result
 # END_MOOS_SKILLS_V1
 
+
+
+# CHAT_ACTION_SCOPE_V1
+_compose_before_action_scope = compose_message
+
+
+def compose_message(prefix, message, job):
+    from chat_action_scope import guide
+    return _compose_before_action_scope(prefix + guide(job), message, job)
+
+
+_handle_before_action_scope = handle_request
+
+
+def handle_request(request):
+    result = _handle_before_action_scope(request)
+    if isinstance(request, dict) and request.get("op") == "health" and result.get("ok"):
+        from chat_action_scope import REVISION
+        result["chat_action_scope_revision"] = REVISION
+    return result
+# END_CHAT_ACTION_SCOPE_V1

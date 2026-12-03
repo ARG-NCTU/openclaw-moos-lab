@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "batch_id": "20261203_133742_046933",
+  "status": "complete",
+  "started_at": "2026-12-03T13:37:42+08:00",
+  "ended_at": "2026-12-03T13:41:51+08:00",
+  "candidate_file": "/home/arg-4090/openclaw-moos-lab/batches/20261203_133742_046933/candidate.json",
+  "requested_successful_runs": 3,
+  "maximum_failures": 2,
+  "warp": 3,
+  "timeout": 300,
+  "attempts": 3,
+  "successful_runs": 3,
+  "failed_runs": 0,
+  "runs": [
+    {
+      "attempt": 1,
+      "successful": true,
+      "run_id": "20261203_133742_130930",
+      "candidate_name": "dashboard_20261203_133741_852523_e3f200fc0b56",
+      "objective_value": 253.08253,
+      "returncode": 0,
+      "timed_out": false,
+      "error": null
+    },
+    {
+      "attempt": 2,
+      "successful": true,
+      "run_id": "20261203_133905_078936",
+      "candidate_name": "dashboard_20261203_133741_852523_e3f200fc0b56",
+      "objective_value": 247.58871,
+      "returncode": 0,
+      "timed_out": false,
+      "error": null
+    },
+    {
+      "attempt": 3,
+      "successful": true,
+      "run_id": "20261203_134028_308588",
+      "candidate_name": "dashboard_20261203_133741_852523_e3f200fc0b56",
+      "objective_value": 246.00697,
+      "returncode": 0,
+      "timed_out": false,
+      "error": null
+    }
+  ],
+  "registry_update": {
+    "returncode": 0,
+    "timed_out": false,
+    "summary": {
+      "status": "updated",
+      "total_runs": 6,
+      "successful_runs": 6,
+      "ranked_parameter_sets": 2,
+      "best_status": "confirmed",
+      "best_candidate_names": [
+        "dashboard_20261028_200624_108887_e3f200fc0b56",
+        "dashboard_20261101_211858_671903_e3f200fc0b56",
+        "dashboard_20261203_133741_852523_e3f200fc0b56"
+      ],
+      "best_objective_mean": 248.343942,
+      "registry_directory": "/home/arg-4090/openclaw-moos-lab/registry/missions/triangle_demo_6d38b8e29e29"
+    }
+  },
+  "error": null
+}

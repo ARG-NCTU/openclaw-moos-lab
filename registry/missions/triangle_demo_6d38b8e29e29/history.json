@@ -1,0 +1,147 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-03T13:41:51+08:00",
+  "total_runs": 6,
+  "successful_runs": 6,
+  "failed_runs": 0,
+  "runs": [
+    {
+      "run_id": "20261028_200624_347203",
+      "started_at": "2026-10-28T20:06:24+08:00",
+      "status": "complete",
+      "successful": true,
+      "candidate_name": "dashboard_20261028_200624_108887_e3f200fc0b56",
+      "parameter_signature": "e3f200fc0b56",
+      "parameters": {
+        "survey_speed_alt": 1.2,
+        "survey_lead": 8.0,
+        "survey_lead_damper": 1.0,
+        "survey_capture_radius": 5.0,
+        "survey_slip_radius": 15.0,
+        "return_speed": 2.0
+      },
+      "objective_value": 247.5681,
+      "mission_duration_s": 223.08019,
+      "survey_duration_s": 220.63,
+      "path_distance_m": 239.569147,
+      "final_position_error_m": 1.176391,
+      "survey_distance_efficiency": 0.87276,
+      "run_directory": "/home/arg-4090/openclaw-moos-lab/runs/20261028_200624_347203"
+    },
+    {
+      "run_id": "20261101_211858_902446",
+      "started_at": "2026-11-01T21:18:58+08:00",
+      "status": "complete",
+      "successful": true,
+      "candidate_name": "dashboard_20261101_211858_671903_e3f200fc0b56",
+      "parameter_signature": "e3f200fc0b56",
+      "parameters": {
+        "survey_speed_alt": 1.2,
+        "survey_lead": 8.0,
+        "survey_lead_damper": 1.0,
+        "survey_capture_radius": 5.0,
+        "survey_slip_radius": 15.0,
+        "return_speed": 2.0
+      },
+      "objective_value": 247.4734,
+      "mission_duration_s": 223.22104,
+      "survey_duration_s": 220.785,
+      "path_distance_m": 239.610584,
+      "final_position_error_m": 1.153736,
+      "survey_distance_efficiency": 0.87285,
+      "run_directory": "/home/arg-4090/openclaw-moos-lab/runs/20261101_211858_902446"
+    },
+    {
+      "run_id": "20261101_212134_815984",
+      "started_at": "2026-11-01T21:21:34+08:00",
+      "status": "complete",
+      "successful": true,
+      "candidate_name": "dashboard_20261101_212134_586541_2abbfe59d38b",
+      "parameter_signature": "2abbfe59d38b",
+      "parameters": {
+        "survey_speed_alt": 2.0,
+        "survey_lead": 8.0,
+        "survey_lead_damper": 1.0,
+        "survey_capture_radius": 5.0,
+        "survey_slip_radius": 15.0,
+        "return_speed": 3.0
+      },
+      "objective_value": 145.19649,
+      "mission_duration_s": 121.40617,
+      "survey_duration_s": 120.012,
+      "path_distance_m": 228.971597,
+      "final_position_error_m": 1.543432,
+      "survey_distance_efficiency": 0.91644,
+      "run_directory": "/home/arg-4090/openclaw-moos-lab/runs/20261101_212134_815984"
+    },
+    {
+      "run_id": "20261203_133742_130930",
+      "started_at": "2026-12-03T13:37:42+08:00",
+      "status": "complete",
+      "successful": true,
+      "candidate_name": "dashboard_20261203_133741_852523_e3f200fc0b56",
+      "parameter_signature": "e3f200fc0b56",
+      "parameters": {
+        "survey_speed_alt": 1.2,
+        "survey_lead": 8.0,
+        "survey_lead_damper": 1.0,
+        "survey_capture_radius": 5.0,
+        "survey_slip_radius": 15.0,
+        "return_speed": 2.0
+      },
+      "objective_value": 253.08253,
+      "mission_duration_s": 221.73448,
+      "survey_duration_s": 219.761,
+      "path_distance_m": 237.711056,
+      "final_position_error_m": 1.880905,
+      "survey_distance_efficiency": 0.87461,
+      "run_directory": "/home/arg-4090/openclaw-moos-lab/runs/20261203_133742_130930"
+    },
+    {
+      "run_id": "20261203_133905_078936",
+      "started_at": "2026-12-03T13:39:05+08:00",
+      "status": "complete",
+      "successful": true,
+      "candidate_name": "dashboard_20261203_133741_852523_e3f200fc0b56",
+      "parameter_signature": "e3f200fc0b56",
+      "parameters": {
+        "survey_speed_alt": 1.2,
+        "survey_lead": 8.0,
+        "survey_lead_damper": 1.0,
+        "survey_capture_radius": 5.0,
+        "survey_slip_radius": 15.0,
+        "return_speed": 2.0
+      },
+      "objective_value": 247.58871,
+      "mission_duration_s": 222.57207,
+      "survey_duration_s": 220.133,
+      "path_distance_m": 239.086963,
+      "final_position_error_m": 1.257664,
+      "survey_distance_efficiency": 0.8756,
+      "run_directory": "/home/arg-4090/openclaw-moos-lab/runs/20261203_133905_078936"
+    },
+    {
+      "run_id": "20261203_134028_308588",
+      "started_at": "2026-12-03T13:40:28+08:00",
+      "status": "complete",
+      "successful": true,
+      "candidate_name": "dashboard_20261203_133741_852523_e3f200fc0b56",
+      "parameter_signature": "e3f200fc0b56",
+      "parameters": {
+        "survey_speed_alt": 1.2,
+        "survey_lead": 8.0,
+        "survey_lead_damper": 1.0,
+        "survey_capture_radius": 5.0,
+        "survey_slip_radius": 15.0,
+        "return_speed": 2.0
+      },
+      "objective_value": 246.00697,
+      "mission_duration_s": 222.67949,
+      "survey_duration_s": 220.233,
+      "path_distance_m": 239.112705,
+      "final_position_error_m": 1.059748,
+      "survey_distance_efficiency": 0.8727,
+      "run_directory": "/home/arg-4090/openclaw-moos-lab/runs/20261203_134028_308588"
+    }
+  ]
+}
