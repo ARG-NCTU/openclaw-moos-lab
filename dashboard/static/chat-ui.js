@@ -347,9 +347,46 @@
     persist(); render();
   };
 
+  // Rehydrate recent completed replies from the read-only chat status API.
+  // This never sends a message, resumes an agent, or starts a mission.
+  async function refreshStoredModelReplies() {
+    if (busy || state.pending) return;
+    const conversation = state.conversation_id;
+    const ids = [...new Set(state.messages
+      .filter(item => item.role === "assistant" && valid(item.backend_job_id))
+      .map(item => item.backend_job_id))].slice(-8);
+    let changed = false;
+    for (const id of ids) {
+      if (busy || state.pending || state.conversation_id !== conversation) return;
+      try {
+        const result = await post({ op: "status", job_id: id });
+        if (busy || state.pending || state.conversation_id !== conversation) return;
+        if (result.job_id !== id || result.conversation_id !== conversation ||
+            result.status !== "complete" || result.reply_source !== "model" ||
+            typeof result.reply !== "string" || !result.reply.trim()) continue;
+        const item = state.messages.find(message =>
+          message.role === "assistant" && message.backend_job_id === id);
+        if (!item) continue;
+        if (item.text !== result.reply || item.tool_summary !== (result.tool_summary || null) ||
+            item.notice !== (result.notice || null)) {
+          Object.assign(item, {text: result.reply, tool_summary: result.tool_summary || null,
+                               notice: result.notice || null});
+          changed = true;
+        }
+      } catch (_) {
+        // Keep cached history intact when the server/job is unavailable.
+      }
+    }
+    if (changed && !busy && !state.pending && state.conversation_id === conversation) {
+      persist(); render();
+    }
+  }
+
   render();
 
   if (state.pending) {
     follow(state.pending);
+  } else {
+    refreshStoredModelReplies();
   }
 })();

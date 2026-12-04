@@ -1,0 +1,17 @@
+{
+  "revision": "chat_reply_presentation_v1",
+  "status": "installed",
+  "backup": "/home/arg-4090/openclaw-moos-lab/backups/chat_reply_presentation_v1_20261204_112825_f3dba483",
+  "changes": {
+    "dashboard/chat_service.py": {
+      "before": "4c767a67cddd03b5e5f12fed43cb988e4b71630a3dcd7e14d1c50239c24f6977",
+      "after": "8cc9d4539d14bdb2f087214206b3fc6ea40f20fb305dc98fc3c931b8504ba026",
+      "mode": 436
+    },
+    "dashboard/static/chat-ui.js": {
+      "before": "584ba79f2578016107b6305279d803eba53a7c88c4383d28bcf8e47982e91248",
+      "after": "7773738cbc94298db141836451284a0f96e15c60d57dfdde1be5a3406ff53860",
+      "mode": 436
+    }
+  }
+}

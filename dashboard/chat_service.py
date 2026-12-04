@@ -116,6 +116,19 @@ def public(job):
     )
 
     result = {"ok": True, **{key: job.get(key) for key in fields}}
+    # Presentation only: keep stored verification and execution state intact.
+    # Incomplete replies retain their existing warning and partial-text handling.
+    original = job.get("model_reply")
+    if job.get("status") == "complete" and isinstance(original, str) and original.strip():
+        result["reply"] = original
+        result["reply_source"] = "model"
+        result["verified_reply"] = job.get("reply")
+        if not result.get("tool_summary"):
+            result["tool_summary"] = job.get("reply")
+        reminder = "以上為龍蝦原始回覆；實際操作結果以系統回執為準。"
+        result["notice"] = "\n".join(dict.fromkeys(
+            text for text in (result.get("notice"), reminder) if isinstance(text, str) and text
+        ))
     if job.get("status") in {"queued", "running"}:
         try:
             from chat_bridge import summary
@@ -379,5 +392,6 @@ def handle_request(request):
         result["chat_action_scope_revision"] = REVISION
         from chat_single_start import REVISION as SINGLE_START_REVISION
         result["chat_single_start_revision"] = SINGLE_START_REVISION
+        result["chat_reply_presentation_revision"] = "chat_reply_presentation_v1"
     return result
 # END_CHAT_ACTION_SCOPE_V1
