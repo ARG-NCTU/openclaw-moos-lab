@@ -2,11 +2,11 @@
   "schema_version": 1,
   "status": "complete",
   "successful": true,
-  "started_at": "2026-12-03T13:40:28+08:00",
-  "ended_at": "2026-12-03T13:41:51+08:00",
-  "run_id": "20261203_134028_308588",
-  "run_directory": "/home/arg-4090/openclaw-moos-lab/runs/20261203_134028_308588",
-  "candidate_name": "dashboard_20261203_133741_852523_e3f200fc0b56",
+  "started_at": "2026-12-04T02:11:20+08:00",
+  "ended_at": "2026-12-04T02:12:43+08:00",
+  "run_id": "20261204_021120_763248",
+  "run_directory": "/home/arg-4090/openclaw-moos-lab/runs/20261204_021120_763248",
+  "candidate_name": "dashboard_20261204_021120_528070_e3f200fc0b56",
   "parameters": {
     "survey_speed_alt": 1.2,
     "survey_lead": 8.0,
@@ -20,18 +20,18 @@
   "analyzer_returncode": 0,
   "analyzer_timed_out": false,
   "runner": {
-    "run_id": "20261203_134028_308588",
-    "mission": "triangle_demo",
-    "mission_context": "triangle_demo_6d38b8e29e29",
+    "run_id": "20261204_021120_763248",
+    "mission": "triangle_scope_check_20261203",
+    "mission_context": "triangle_scope_check_20261203_6d38b8e29e29",
     "status": "complete",
-    "started_at": "2026-12-03T13:40:28+08:00",
-    "ended_at": "2026-12-03T13:41:51+08:00",
+    "started_at": "2026-12-04T02:11:20+08:00",
+    "ended_at": "2026-12-04T02:12:43+08:00",
     "time_warp": 3,
     "wall_timeout_seconds": 300,
     "server_port": 9100,
-    "run_directory": "/home/arg-4090/openclaw-moos-lab/runs/20261203_134028_308588",
-    "candidate_name": "dashboard_20261203_133741_852523_e3f200fc0b56",
-    "parameter_file": "/home/arg-4090/openclaw-moos-lab/runs/20261203_134028_308588/candidate.json",
+    "run_directory": "/home/arg-4090/openclaw-moos-lab/runs/20261204_021120_763248",
+    "candidate_name": "dashboard_20261204_021120_528070_e3f200fc0b56",
+    "parameter_file": "/home/arg-4090/openclaw-moos-lab/runs/20261204_021120_763248/candidate.json",
     "parameters": {
       "survey_speed_alt": 1.2,
       "survey_lead": 8.0,
@@ -43,9 +43,9 @@
     "parameter_application": {
       "schema_version": 1,
       "status": "prepared",
-      "candidate_name": "dashboard_20261203_133741_852523_e3f200fc0b56",
-      "source": "/home/arg-4090/openclaw-moos-lab/missions/managed/triangle_demo/alpha.bhv",
-      "output": "/home/arg-4090/openclaw-moos-lab/runs/20261203_134028_308588/alpha.bhv",
+      "candidate_name": "dashboard_20261204_021120_528070_e3f200fc0b56",
+      "source": "/home/arg-4090/openclaw-moos-lab/missions/managed/triangle_scope_check_20261203/alpha.bhv",
+      "output": "/home/arg-4090/openclaw-moos-lab/runs/20261204_021120_763248/alpha.bhv",
       "parameters": {
         "survey_speed_alt": 1.2,
         "survey_lead": 8.0,
@@ -55,56 +55,56 @@
         "return_speed": 2.0
       }
     },
-    "pAntler_pid": 2210688,
-    "alog": "/home/arg-4090/openclaw-moos-lab/runs/20261203_134028_308588/MOOSLog_3_12_2026_____13_40_28/MOOSLog_3_12_2026_____13_40_28.alog",
-    "summary": "225.19282       SUMMARY              pHelmIvP:880:waypt_survey speed=3,time=220.233",
+    "pAntler_pid": 2395398,
+    "alog": "/home/arg-4090/openclaw-moos-lab/runs/20261204_021120_763248/MOOSLog_4_12_2026_____02_11_21/MOOSLog_4_12_2026_____02_11_21.alog",
+    "summary": "225.18884       SUMMARY              pHelmIvP:880:waypt_survey speed=3,time=220.221",
     "error": null,
-    "deployed_at": "2026-12-03T13:40:30+08:00"
+    "deployed_at": "2026-12-04T02:11:22+08:00"
   },
   "result": {
     "schema_version": 1,
-    "run_id": "20261203_134028_308588",
-    "mission": "triangle_demo",
+    "run_id": "20261204_021120_763248",
+    "mission": "triangle_scope_check_20261203",
     "status": "complete",
     "successful": true,
     "time_warp": 3,
-    "run_directory": "/home/arg-4090/openclaw-moos-lab/runs/20261203_134028_308588",
-    "alog": "/home/arg-4090/openclaw-moos-lab/runs/20261203_134028_308588/MOOSLog_3_12_2026_____13_40_28/MOOSLog_3_12_2026_____13_40_28.alog",
+    "run_directory": "/home/arg-4090/openclaw-moos-lab/runs/20261204_021120_763248",
+    "alog": "/home/arg-4090/openclaw-moos-lab/runs/20261204_021120_763248/MOOSLog_4_12_2026_____02_11_21/MOOSLog_4_12_2026_____02_11_21.alog",
     "timing": {
-      "deploy_moos_time": 4.5186,
-      "survey_complete_moos_time": 225.19281,
-      "mission_complete_moos_time": 227.19809,
-      "survey_duration_s": 220.233,
-      "return_duration_s": 2.00528,
-      "mission_duration_s": 222.67949
+      "deploy_moos_time": 4.52894,
+      "survey_complete_moos_time": 225.18884,
+      "mission_complete_moos_time": 227.19545,
+      "survey_duration_s": 220.221,
+      "return_duration_s": 2.00661,
+      "mission_duration_s": 222.66651
     },
     "navigation": {
-      "path_distance_m": 239.112705,
-      "mean_speed_mps": 1.073461,
-      "max_speed_mps": 1.95,
+      "path_distance_m": 239.044173,
+      "mean_speed_mps": 1.073146,
+      "max_speed_mps": 1.96,
       "final_position": {
-        "x": 0.49649,
-        "y": -20.93625
+        "x": 0.57073,
+        "y": -21.03449
       },
       "home_position": {
         "x": 0.0,
         "y": -20.0
       },
-      "final_position_error_m": 1.059748,
+      "final_position_error_m": 1.181483,
       "sample_count": 445
     },
     "waypoint": {
-      "survey_distance_efficiency": 0.8727,
-      "survey_time_efficiency": 0.31079,
+      "survey_distance_efficiency": 0.87509,
+      "survey_time_efficiency": 0.31156,
       "survey_efficiency_summary": {
-        "linear_dist": 205.6,
-        "odo_dist": 235.6,
-        "efficiency_dist": 0.873,
-        "linear_time": 68.5,
+        "linear_dist": 206.1,
+        "odo_dist": 235.5,
+        "efficiency_dist": 0.875,
+        "linear_time": 68.7,
         "odo_time": 220.5,
-        "efficiency_time": 0.311
+        "efficiency_time": 0.312
       },
-      "return_odo_distance_m": 3.55611
+      "return_odo_distance_m": 3.55866
     },
     "warnings": [],
     "ignored_warnings": [
@@ -113,21 +113,21 @@
     "objective": {
       "name": "provisional_cost_v1",
       "direction": "minimize",
-      "value": 246.00697,
+      "value": 246.97234,
       "provisional": true
     },
     "telemetry_file": "telemetry.json",
     "runner_error": null
   },
   "artifacts": {
-    "state": "/home/arg-4090/openclaw-moos-lab/runs/20261203_134028_308588/state.json",
-    "result": "/home/arg-4090/openclaw-moos-lab/runs/20261203_134028_308588/result.json",
-    "telemetry": "/home/arg-4090/openclaw-moos-lab/runs/20261203_134028_308588/telemetry.json",
-    "experiment": "/home/arg-4090/openclaw-moos-lab/runs/20261203_134028_308588/experiment.json",
-    "runner_log": "/home/arg-4090/openclaw-moos-lab/runs/20261203_134028_308588/runner_command.log",
-    "analyzer_log": "/home/arg-4090/openclaw-moos-lab/runs/20261203_134028_308588/analyzer_command.log",
-    "candidate": "/home/arg-4090/openclaw-moos-lab/runs/20261203_134028_308588/candidate.json",
-    "parameter_apply_log": "/home/arg-4090/openclaw-moos-lab/runs/20261203_134028_308588/parameter_apply.log"
+    "state": "/home/arg-4090/openclaw-moos-lab/runs/20261204_021120_763248/state.json",
+    "result": "/home/arg-4090/openclaw-moos-lab/runs/20261204_021120_763248/result.json",
+    "telemetry": "/home/arg-4090/openclaw-moos-lab/runs/20261204_021120_763248/telemetry.json",
+    "experiment": "/home/arg-4090/openclaw-moos-lab/runs/20261204_021120_763248/experiment.json",
+    "runner_log": "/home/arg-4090/openclaw-moos-lab/runs/20261204_021120_763248/runner_command.log",
+    "analyzer_log": "/home/arg-4090/openclaw-moos-lab/runs/20261204_021120_763248/analyzer_command.log",
+    "candidate": "/home/arg-4090/openclaw-moos-lab/runs/20261204_021120_763248/candidate.json",
+    "parameter_apply_log": "/home/arg-4090/openclaw-moos-lab/runs/20261204_021120_763248/parameter_apply.log"
   },
   "error": null
 }

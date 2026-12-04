@@ -32,6 +32,10 @@ ROOT = Path(
 STORE = ROOT / "dashboard/logs/chat_tools"
 
 READ = {
+    "get_status": "get_status",
+    "get_guard_status": "get_guard_status",
+    "autopilot_status": "autopilot_status",
+    "get_mission": "get_mission",
     "list": "list_missions",
     "status": "experiment_status",
     "viewer_status": "viewer_status",
@@ -41,6 +45,11 @@ READ = {
 }
 
 FIELDS = {
+    "runtime_check": {"mission_id", "expected_revision"},
+    "get_status": set(),
+    "get_guard_status": set(),
+    "autopilot_status": set(),
+    "get_mission": {"mission_id"},
     "describe": set(),
     "list": set(),
     "status": set(),
@@ -161,7 +170,7 @@ def validate(request):
             + ", ".join(sorted(unknown))
         )
 
-    if op in {"create", "select", "start", "run"}:
+    if op in {"create", "select", "start", "run", "get_mission", "runtime_check"}:
         name = request.get("mission_id")
 
         if (
@@ -175,6 +184,12 @@ def validate(request):
                 "mission_id 使用小寫英文字母開頭、"
                 "數字或底線，長度 3 至 48"
             )
+
+    if op == 'runtime_check':
+        if not re.fullmatch(r'[a-f0-9]{12}', str(request.get('expected_revision', ''))):
+            raise ValueError('runtime_check 必須提供12位 expected_revision')
+        if not re.fullmatch(r'[A-Za-z0-9_-]{8,56}', str(request.get('request_id', ''))):
+            raise ValueError('runtime_check 必須提供8～56位 request_id')
 
     if op in {"create", "run"}:
         for key, minimum, maximum in (
@@ -429,6 +444,10 @@ def write(path, value):
 def _run_existing(request):
     op = validate(request)
 
+    if op == 'runtime_check':
+        from chat_single_start import runtime_check
+        return runtime_check(ROOT, request)
+
     if op == "describe":
         return {
             "ok": True,
@@ -445,9 +464,14 @@ def _run_existing(request):
     if op in {"fleet_preview", "fleet_get"}:
         return call({"action": op, **{key: request[key] for key in FIELDS[op]}}, request.get("request_id"))
     if op in READ:
-        return call({
+        response = call({
             "action": READ[op],
+            **({'mission_id': request['mission_id']} if op == 'get_mission' else {}),
         }, request.get("request_id"))
+        if op in {'get_status', 'get_guard_status', 'autopilot_status'}:
+            from chat_single_start import compact_read
+            return compact_read(response, READ[op])
+        return response
 
     rid = request.get("request_id")
 

@@ -377,5 +377,7 @@ def handle_request(request):
     if isinstance(request, dict) and request.get("op") == "health" and result.get("ok"):
         from chat_action_scope import REVISION
         result["chat_action_scope_revision"] = REVISION
+        from chat_single_start import REVISION as SINGLE_START_REVISION
+        result["chat_single_start_revision"] = SINGLE_START_REVISION
     return result
 # END_CHAT_ACTION_SCOPE_V1

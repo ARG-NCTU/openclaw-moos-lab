@@ -42,6 +42,9 @@ TOOL_ACTIONS = {
     'fleet_list': ('fleet_list',), 'fleet_status': ('fleet_status',),
     'fleet_create': ('fleet_create',), 'fleet_start': ('fleet_start',),
     'fleet_run': ('fleet_create', 'fleet_start'), 'fleet_stop': ('fleet_stop',),
+    'runtime_check': ('get_mission', 'get_status', 'get_guard_status', 'autopilot_status', 'experiment_status', 'fleet_status', 'viewer_status'),
+    'get_status': ('get_status',), 'get_guard_status': ('get_guard_status',),
+    'autopilot_status': ('autopilot_status',), 'get_mission': ('get_mission',),
 }
 MODES = {'auto', 'read_only', 'preview_only', 'create_only'}
 TERMINAL = {'complete', 'unknown', 'failed', 'error', 'cancelled'}
@@ -119,7 +122,7 @@ def classify(message, requested='auto'):
     for key in ('mission_id', 'fleet_id'):
         matches = re.findall(r'(?<![a-z0-9_])'+key+r'\s*[`"\']?\s*[:=：]\s*[`"\']?([a-z][a-z0-9_]{2,47})(?![a-z0-9_])', raw)
         ids[key] = sorted(set(matches))
-    return {'revision': REVISION, 'mode': mode,
+    policy = {'revision': REVISION, 'mode': mode,
             'restrictions': {'no_start': no_start, 'no_create': no_create,
                              'no_select': no_select, 'no_parameters': no_params,
                              'no_viewer': no_viewer},
@@ -127,6 +130,11 @@ def classify(message, requested='auto'):
             'expected_fleet_id': ids['fleet_id'][0] if len(ids['fleet_id']) == 1 else None,
             'ambiguous_identity': len(ids['mission_id']) > 1 or len(ids['fleet_id']) > 1,
             'message_sha256': hashlib.sha256(message.encode('utf-8')).hexdigest()}
+    from chat_single_start import contract
+    bound = contract(message, policy)
+    if bound:
+        policy['single_start_contract'] = bound
+    return policy
 
 
 def prepare_turn(root, turn_id, message, requested='auto'):
@@ -201,6 +209,8 @@ def _check(policy, request, actions):
         return
     mode = policy['mode']
     flags = policy['restrictions']
+    from chat_single_start import enforce
+    enforce(policy, request, actions)
     for action in actions:
         if mode in {'read_only', 'preview_only'} and action not in READ_ACTIONS:
             raise ValueError('chat_scope_denied：本輪僅允許讀取／預覽，禁止 '+action)
@@ -240,9 +250,13 @@ def enforce_action(root, request):
         if path.is_file():
             policy = _load(path)
             expected = policy.get('expected_mission_id')
-            if policy.get('mode') == 'create_only' and expected and request.get('mission_id') != expected:
+            if (policy.get('mode') == 'create_only' or policy.get('single_start_contract')) and expected and request.get('mission_id') != expected:
                 raise ValueError('chat_scope_denied：請明確讀回本輪指定 mission_id，不可讀取目前選定任務代替')
-    _check(_policy(root, request, (action,)), request, (action,))
+    policy = _policy(root, request, (action,))
+    _check(policy, request, (action,))
+    if policy:
+        from chat_single_start import check_bound_mutation
+        check_bound_mutation(root, request, policy)
 
 
 def enforce_tool(root, request):
@@ -272,6 +286,10 @@ def _rows(root, turn_id):
 def reconcile_reply(root, job):
     """Create-only replies are generated from actual same-turn primitive receipts."""
     scope = job.get('action_scope') or {}
+    if scope.get('single_start_contract'):
+        from chat_single_start import reconcile
+        reconcile(root, job, _rows(root, job['job_id']))
+        return
     if job.get('status') != 'complete' or scope.get('mode') != 'create_only':
         return
     if job.get('scope_reply_revision') == REVISION:
