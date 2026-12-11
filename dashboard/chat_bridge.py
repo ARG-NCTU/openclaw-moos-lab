@@ -155,6 +155,15 @@ def _latest_summary(turn_id):
     if result.get('ok') is not True:
         return f'本輪最後的工具操作未成功（{op}）：\n' + failure_text(result)
     data = result.get('data') or {}
+    if op == 'optimization_status':
+        mission = result.get('selected_mission') or {}
+        best = result.get('mission_best') or {}
+        optimizer = result.get('optimizer_session') or {}
+        return ('目前選定任務：'+str(mission.get('mission_id'))+'；revision：'+str(mission.get('revision'))+
+                '\n該任務最佳結果：available='+str(best.get('available'))+'；status='+str(best.get('status'))+
+                '\n全域控制器最近session：'+str(optimizer.get('session_id'))+'；tested_candidates='+str(optimizer.get('tested_candidates'))+
+                '\n上述為不同統計範圍，不可推定為同一組參數的執行次數。'+
+                '\n觀測時間：'+str(result.get('observed_at')))
     if op in {'fleet_preview', 'fleet_create', 'fleet_run', 'fleet_get'}:
         plan = result.get('configuration') or data
         if plan.get('boat_count') is not None:

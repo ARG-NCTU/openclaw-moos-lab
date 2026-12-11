@@ -113,6 +113,8 @@ def public(job):
         "tool_summary",
         "notice",
         "action_scope",
+        "operation_result",
+        "execution_engine",
     )
 
     result = {"ok": True, **{key: job.get(key) for key in fields}}
@@ -242,8 +244,9 @@ def handle_request(request):
 
             message = message.strip()
             requested_scope = request.get("execution_scope", "auto")
-            from chat_action_scope import classify, prepare_turn
-            classify(message, requested_scope)  # Validate before any worker is created.
+            from chat_semantic_flow import prepare_turn
+            if requested_scope not in {'auto', 'read_only', 'preview_only', 'create_only'}:
+                raise ValueError('execution_scope不支援')
             conversation = request.get("conversation_id")
             job_id = request.get("request_id")
 
@@ -313,7 +316,7 @@ def handle_request(request):
                 save(job)
 
                 threading.Thread(
-                    target=worker,
+                    target=semantic_worker,
                     args=(job, message, reservation),
                     daemon=True,
                 ).start()
@@ -393,5 +396,26 @@ def handle_request(request):
         from chat_single_start import REVISION as SINGLE_START_REVISION
         result["chat_single_start_revision"] = SINGLE_START_REVISION
         result["chat_reply_presentation_revision"] = "chat_reply_presentation_v1"
+        from chat_task_guidance import REVISION as TASK_GUIDANCE_REVISION
+        result["chat_task_guidance_revision"] = TASK_GUIDANCE_REVISION
     return result
 # END_CHAT_ACTION_SCOPE_V1
+
+
+def semantic_worker(job, message, reservation):
+    from chat_semantic_flow import worker as run_semantic
+    return run_semantic(job, message, reservation, _question_module_sys.modules[__name__])
+
+
+_handle_before_semantic = handle_request
+
+
+def handle_request(request):
+    result = _handle_before_semantic(request)
+    if isinstance(request, dict) and request.get('op') == 'health' and result.get('ok'):
+        from chat_semantic_contract import REVISION, CAPS
+        result['semantic_chat_revision'] = REVISION
+        result['workflow_engine'] = 'semantic_plan_review_dispatch'
+        result['skill_selection'] = 'semantic_actions_on_demand'
+        result['supported_action_count'] = len(CAPS)
+    return result

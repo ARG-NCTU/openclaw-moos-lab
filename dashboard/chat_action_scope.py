@@ -45,6 +45,7 @@ TOOL_ACTIONS = {
     'runtime_check': ('get_mission', 'get_status', 'get_guard_status', 'autopilot_status', 'experiment_status', 'fleet_status', 'viewer_status'),
     'get_status': ('get_status',), 'get_guard_status': ('get_guard_status',),
     'autopilot_status': ('autopilot_status',), 'get_mission': ('get_mission',),
+    'optimization_status': ('get_mission', 'get_best', 'get_status', 'autopilot_status', 'fleet_status', 'experiment_status'),
 }
 MODES = {'auto', 'read_only', 'preview_only', 'create_only'}
 TERMINAL = {'complete', 'unknown', 'failed', 'error', 'cancelled'}
@@ -134,6 +135,11 @@ def classify(message, requested='auto'):
     bound = contract(message, policy)
     if bound:
         policy['single_start_contract'] = bound
+    else:
+        from chat_task_guidance import detect
+        task = detect(message, policy)
+        if task:
+            policy['task_guidance'] = task
     return policy
 
 
@@ -241,7 +247,12 @@ def _check(policy, request, actions):
 def enforce_action(root, request):
     if not isinstance(request, dict):
         return
+    from chat_semantic_flow import enforce as enforce_semantic
+    if enforce_semantic(root, request, 'action'):
+        return
     action = request.get('action')
+    from chat_task_guidance import check_request
+    check_request(root, request, action)
     # Reads also enforce explicit mission selection for create-only read-back.
     if action == 'get_mission':
         rid = request.get('request_id', '')
@@ -262,16 +273,26 @@ def enforce_action(root, request):
 def enforce_tool(root, request):
     if not isinstance(request, dict):
         return
+    from chat_semantic_flow import enforce as enforce_semantic
+    if enforce_semantic(root, request, 'tool'):
+        return
     op = request.get('op', 'describe')
     actions = TOOL_ACTIONS.get(op)
     if actions is None:
         raise ValueError('不支援的工具操作')
+    from chat_task_guidance import check_request
+    check_request(root, request, op)
     _check(_policy(root, request, actions), request, actions)
 
 
 def guide(job):
     scope = job.get('action_scope') or {}
-    return ('\n【本輪後端操作範圍，模型不可擴張】\n'+json.dumps(scope, ensure_ascii=False)+
+    display = dict(scope)
+    task = scope.get('task_guidance')
+    if task:
+        display['task_guidance'] = {k: task[k] for k in ('kind', 'skill', 'fleet_id') if k in task}
+        display['task_guidance']['plan_bound'] = bool(task.get('plan'))
+    return ('\n【本輪後端操作範圍，模型不可擴張】\n'+json.dumps(display, ensure_ascii=False)+
             '\n僅依本輪原文操作。只建立時用 create 或 fleet_create，不能用 run/start/repeat_start。'
             '禁止透過其他 request_id、HTTP 或直接啟動程序繞過範圍。'
             'get_mission 必須指定本輪 mission_id。失敗時保留錯誤，不得改跑舊任務。'
@@ -360,7 +381,7 @@ def check_create_preflight(root, request):
     if not isinstance(request, dict) or request.get('action') not in CREATE_ACTIONS:
         return
     policy = _policy(root, request, (request['action'],))
-    if not policy or policy.get('mode') != 'create_only':
+    if not policy or policy.get('mode') not in {'create_only', 'semantic_execute'}:
         return
     from moos_chat_context import collect
     report = collect()

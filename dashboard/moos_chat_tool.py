@@ -45,6 +45,7 @@ READ = {
 }
 
 FIELDS = {
+    "optimization_status": set(),
     "runtime_check": {"mission_id", "expected_revision"},
     "get_status": set(),
     "get_guard_status": set(),
@@ -190,6 +191,8 @@ def validate(request):
             raise ValueError('runtime_check 必須提供12位 expected_revision')
         if not re.fullmatch(r'[A-Za-z0-9_-]{8,56}', str(request.get('request_id', ''))):
             raise ValueError('runtime_check 必須提供8～56位 request_id')
+    if op == 'optimization_status' and not re.fullmatch(r'[A-Za-z0-9_-]{8,56}', str(request.get('request_id', ''))):
+        raise ValueError('optimization_status 必須提供8～56位 request_id')
 
     if op in {"create", "run"}:
         for key, minimum, maximum in (
@@ -443,6 +446,9 @@ def write(path, value):
 
 def _run_existing(request):
     op = validate(request)
+    if op == 'optimization_status':
+        from chat_task_guidance import optimization_status
+        return optimization_status(ROOT, request)
 
     if op == 'runtime_check':
         from chat_single_start import runtime_check

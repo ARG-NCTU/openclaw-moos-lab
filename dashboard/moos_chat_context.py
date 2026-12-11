@@ -288,6 +288,11 @@ def compose_message(prefix, message, job):
         from chat_single_start import compact_report, guide as single_guide
         injected = compact_report(report)
         prefix += single_guide(ROOT, job)
+    elif (job.get('action_scope') or {}).get('task_guidance'):
+        from chat_single_start import compact_report
+        from chat_task_guidance import guide as task_guide
+        injected = compact_report(report)
+        prefix += task_guide(ROOT, job)
 
     return (
         prefix
