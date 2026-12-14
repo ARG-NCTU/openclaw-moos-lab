@@ -244,7 +244,7 @@ def handle_request(request):
 
             message = message.strip()
             requested_scope = request.get("execution_scope", "auto")
-            from chat_semantic_flow import prepare_turn
+            from chat_action_scope import prepare_turn
             if requested_scope not in {'auto', 'read_only', 'preview_only', 'create_only'}:
                 raise ValueError('execution_scope不支援')
             conversation = request.get("conversation_id")
@@ -312,11 +312,14 @@ def handle_request(request):
             }
 
             try:
-                job["action_scope"] = prepare_turn(ROOT, job_id, message, requested_scope)
+                job["execution_engine"] = "native_agent_tool_loop"
+                job["agent_session_key"] = "moos-native-v1-" + conversation
+                job["native_agent_revision"] = "native_agent_v1"
+                job["action_scope"] = prepare_turn(ROOT, job_id, message, requested_scope, native=True)
                 save(job)
 
                 threading.Thread(
-                    target=semantic_worker,
+                    target=worker,
                     args=(job, message, reservation),
                     daemon=True,
                 ).start()
@@ -402,20 +405,13 @@ def handle_request(request):
 # END_CHAT_ACTION_SCOPE_V1
 
 
-def semantic_worker(job, message, reservation):
-    from chat_semantic_flow import worker as run_semantic
-    return run_semantic(job, message, reservation, _question_module_sys.modules[__name__])
-
-
-_handle_before_semantic = handle_request
-
+# Native OpenClaw remains the only orchestration owner.
+_handle_before_native = handle_request
 
 def handle_request(request):
-    result = _handle_before_semantic(request)
+    result = _handle_before_native(request)
     if isinstance(request, dict) and request.get('op') == 'health' and result.get('ok'):
-        from chat_semantic_contract import REVISION, CAPS
-        result['semantic_chat_revision'] = REVISION
-        result['workflow_engine'] = 'semantic_plan_review_dispatch'
-        result['skill_selection'] = 'semantic_actions_on_demand'
-        result['supported_action_count'] = len(CAPS)
+        result.update(native_agent_revision='native_agent_v1', workflow_engine='native_agent_tool_loop',
+                      skill_selection='agent_on_demand', multiple_skills_per_turn=True,
+                      host_plan_dispatch=False, host_model_review=False)
     return result

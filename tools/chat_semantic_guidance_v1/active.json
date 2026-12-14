@@ -1,0 +1,22 @@
+{
+  "revision": "chat_semantic_guidance_v1",
+  "status": "installed",
+  "backup": "/home/arg-4090/openclaw-moos-lab/backups/chat_semantic_guidance_v1_20261211_171047_9657e4ca",
+  "changes": {
+    "dashboard/chat_semantic_flow.py": {
+      "before": "47044d2804796a4b47a5a0a3d6d4bb3d2677bc07196b66f3e050e039d0bbb5ef",
+      "after": "9ab60382a4a9d8686735e300e595678bfbc47dce637c3522656a8bd5947e9b36",
+      "mode": 420
+    },
+    "dashboard/chat_semantic_guidance.py": {
+      "before": null,
+      "after": "ce7607f0d4023f50b1b9808107f4264ddf0cfb9fa94357ef76bdf5eea2ed093e",
+      "mode": 420
+    },
+    "dashboard/chat_service.py": {
+      "before": "fcb433d2f6f8ddab7b3a6136b1429bd14e6fd68d053bb48bf005c077b943dd40",
+      "after": "948ca76e0c4816aad8b99a1dd2d4141ae24d9802efb479e95d689784dc2cb1ad",
+      "mode": 436
+    }
+  }
+}

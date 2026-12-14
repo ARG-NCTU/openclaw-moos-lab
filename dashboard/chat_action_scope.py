@@ -143,10 +143,15 @@ def classify(message, requested='auto'):
     return policy
 
 
-def prepare_turn(root, turn_id, message, requested='auto'):
+def prepare_turn(root, turn_id, message, requested='auto', native=False):
     if not isinstance(turn_id, str) or not re.fullmatch('[a-f0-9]{32}', turn_id):
         raise ValueError('本輪識別碼格式無效')
-    policy = dict(classify(message, requested), turn_id=turn_id, created_at=now(), state='active')
+    if native:
+        from chat_native_agent import classify as native_classify
+        classified = native_classify(message, requested)
+    else:
+        classified = classify(message, requested)
+    policy = dict(classified, turn_id=turn_id, created_at=now(), state='active')
     with _lock(root) as directory:
         target = directory / (turn_id + '.json')
         if target.exists():
@@ -215,9 +220,17 @@ def _check(policy, request, actions):
         return
     mode = policy['mode']
     flags = policy['restrictions']
+    forbidden = set(policy.get('forbidden_actions', []))
+    if 'viewer_start' in forbidden:
+        if 'fleet_start' in actions and request.get('viewer', True) is not False:
+            raise ValueError('chat_scope_denied：禁止啟動 Viewer 時，多船啟動必須明確指定 viewer=false')
+        if any(action in {'experiment_start','repeat_start'} for action in actions):
+            raise ValueError('chat_scope_denied：現有單船啟動入口會同時操作 Viewer，無法遵守本輪禁止 Viewer 啟動的條件；未啟動')
     from chat_single_start import enforce
     enforce(policy, request, actions)
     for action in actions:
+        if action in policy.get('forbidden_actions', []):
+            raise ValueError('chat_scope_denied：本輪明確禁止 '+action)
         if mode in {'read_only', 'preview_only'} and action not in READ_ACTIONS:
             raise ValueError('chat_scope_denied：本輪僅允許讀取／預覽，禁止 '+action)
         if mode == 'create_only' and action not in READ_ACTIONS | CREATE_ACTIONS:
@@ -261,7 +274,7 @@ def enforce_action(root, request):
         if path.is_file():
             policy = _load(path)
             expected = policy.get('expected_mission_id')
-            if (policy.get('mode') == 'create_only' or policy.get('single_start_contract')) and expected and request.get('mission_id') != expected:
+            if not policy.get('native_agent_revision') and (policy.get('mode') == 'create_only' or policy.get('single_start_contract')) and expected and request.get('mission_id') != expected:
                 raise ValueError('chat_scope_denied：請明確讀回本輪指定 mission_id，不可讀取目前選定任務代替')
     policy = _policy(root, request, (action,))
     _check(policy, request, (action,))
@@ -287,6 +300,9 @@ def enforce_tool(root, request):
 
 def guide(job):
     scope = job.get('action_scope') or {}
+    if scope.get('native_agent_revision'):
+        from chat_native_agent import guide as native_guide
+        return native_guide(job)
     display = dict(scope)
     task = scope.get('task_guidance')
     if task:
@@ -307,6 +323,11 @@ def _rows(root, turn_id):
 def reconcile_reply(root, job):
     """Create-only replies are generated from actual same-turn primitive receipts."""
     scope = job.get('action_scope') or {}
+    if scope.get('native_agent_revision'):
+        if job.get('status') in TERMINAL:
+            from chat_native_agent import observe
+            observe(root, job)
+        return
     if scope.get('single_start_contract'):
         from chat_single_start import reconcile
         reconcile(root, job, _rows(root, job['job_id']))
@@ -381,7 +402,7 @@ def check_create_preflight(root, request):
     if not isinstance(request, dict) or request.get('action') not in CREATE_ACTIONS:
         return
     policy = _policy(root, request, (request['action'],))
-    if not policy or policy.get('mode') not in {'create_only', 'semantic_execute'}:
+    if not policy or (policy.get('mode') not in {'create_only', 'semantic_execute'} and not policy.get('native_agent_revision')):
         return
     from moos_chat_context import collect
     report = collect()

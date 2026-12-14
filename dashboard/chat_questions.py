@@ -112,7 +112,8 @@ def context(conversation):
     jobs.sort(key=lambda j: j.get('created_at', ''))
     agent = os.environ.get('MOOS_CHAT_AGENT', 'main')
     short = 'moos-dashboard-' + conversation
-    return jobs, {short, 'agent:' + agent + ':' + short}, agent
+    shorts = {short} | {j['agent_session_key'] for j in jobs if isinstance(j.get('agent_session_key'), str)}
+    return jobs, shorts | {'agent:' + agent + ':' + key for key in shorts}, agent
 
 
 def state_dir(conversation):
@@ -353,7 +354,7 @@ def sync_reply(conversation, chat):
     # Live worker owns its own reply. No second turn or overlapping state writer.
     if job.get('status') in ('queued', 'running'):
         return {'ok': True, 'reply': None, 'job_id': job['job_id'], 'status': job['status']}
-    packet = rpc('chat.history', {'sessionKey': 'agent:'+agent+':moos-dashboard-'+conversation, 'limit': 60})
+    packet = rpc('chat.history', {'sessionKey': 'agent:'+agent+':'+job.get('agent_session_key', 'moos-dashboard-'+conversation), 'limit': 60})
     for message in reversed(packet.get('messages', [])):
         if not isinstance(message, dict) or message.get('role') != 'assistant':
             continue
@@ -426,7 +427,7 @@ def worker(job, message, reservation, chat):
             job.update(status='running', agent_deadline_ms=int(time.time()*1000)+900000)
             chat.save(job)
         command = [shutil.which('openclaw') or 'openclaw', 'agent', '--agent', chat.AGENT,
-                   '--session-key', 'moos-dashboard-'+job['conversation_id'],
+                   '--session-key', job.get('agent_session_key', 'moos-dashboard-'+job['conversation_id']),
                    '--message', chat.compose_message(chat.PREFIX, message, job),
                    '--thinking', 'off', '--timeout', '900', '--json']
         for path in (output, error_output):
@@ -438,6 +439,7 @@ def worker(job, message, reservation, chat):
             process.wait(timeout=920)
         stdout = output.read_text(encoding='utf-8', errors='replace')
         packet = parse_response(stdout)
+        job['native_completion'] = {key: packet.get(key) for key in ('incomplete','truncated','stop_reasons','token_budget')}
         facts = summary(job['job_id'])
         if packet.get('truncated'):
             budget = packet.get('token_budget') or {}
