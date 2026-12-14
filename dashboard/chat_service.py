@@ -115,6 +115,9 @@ def public(job):
         "action_scope",
         "operation_result",
         "execution_engine",
+        "followthrough_revision",
+        "followthrough_count",
+        "followthrough_checks",
     )
 
     result = {"ok": True, **{key: job.get(key) for key in fields}}
@@ -413,5 +416,7 @@ def handle_request(request):
     if isinstance(request, dict) and request.get('op') == 'health' and result.get('ok'):
         result.update(native_agent_revision='native_agent_v1', workflow_engine='native_agent_tool_loop',
                       skill_selection='agent_on_demand', multiple_skills_per_turn=True,
-                      host_plan_dispatch=False, host_model_review=False)
+                      host_plan_dispatch=False, host_model_review=False,
+                      native_followthrough_revision='native_followthrough_v1',
+                      readonly_followthrough_limit=1)
     return result

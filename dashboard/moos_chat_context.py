@@ -311,6 +311,8 @@ def compose_message(prefix, message, job):
         )
         + "\n【本輪使用者訊息】\n"
         + message
+        + (__import__('chat_native_followthrough').footer(ROOT, job)
+           if (job.get('action_scope') or {}).get('native_agent_revision') else '')
     )
 
 

@@ -1,0 +1,33 @@
+{
+  "revision": "moos_native_followthrough_v1",
+  "status": "installed",
+  "baseline_variant": "semantic_guidance_v1",
+  "backup": "/home/arg-4090/openclaw-moos-lab/backups/moos_native_followthrough_v1_20261214_155554_3b5edb53",
+  "changes": {
+    "dashboard/chat_native_agent.py": {
+      "before": "c0584092565fcc26432c1124678853360658c21179d1eb8902613918b7137c09",
+      "after": "c326040ea5429a293e51feff57bc6173b7613c6b57148ebbea8a30fc02b0339b",
+      "mode": 420
+    },
+    "dashboard/chat_native_followthrough.py": {
+      "before": null,
+      "after": "86cbc9ae1a86985bd55ce54441435cc3d47cb9879219d45bcb31e1ede959424d",
+      "mode": 420
+    },
+    "dashboard/chat_questions.py": {
+      "before": "ef51c8c53ae6cafe4c4f4b4e0073f6d4aa18883f7d17a2b6e23078640684b514",
+      "after": "b327b4753184c543f333adb97be74a0147048e59e199274a2fa2902d0d60e70c",
+      "mode": 420
+    },
+    "dashboard/chat_service.py": {
+      "before": "99bfce1abe01b8bfb0263dcf8b31eb16f89a55f367bfd150047779e3f86976a7",
+      "after": "444fc3cb60a2df5cff4c056fec9c764628ecaf98ca7b5dcf215596c7ea71c793",
+      "mode": 436
+    },
+    "dashboard/moos_chat_context.py": {
+      "before": "f0933ee1137e65bf5c392dcf178484450b07857ef911837e6c286b68ba428dd8",
+      "after": "bfa14abb5c20f58ebcbe284a659f7024334be296e61ca1364f139e1ed7918a45",
+      "mode": 436
+    }
+  }
+}

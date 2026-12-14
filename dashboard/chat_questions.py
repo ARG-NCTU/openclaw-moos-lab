@@ -417,7 +417,7 @@ def handle(request, previous, chat):
 
 
 def worker(job, message, reservation, chat):
-    """One long-lived agent invocation; question answering runs through independent RPCs."""
+    """Native Agent invocation; one guarded readonly continuation may follow a read pause."""
     from chat_bridge import parse_response, summary
     packet, process = None, None
     output = chat.job_path(job['job_id']).with_suffix('.stdout.log')
@@ -426,20 +426,53 @@ def worker(job, message, reservation, chat):
         with chat.MUTEX:
             job.update(status='running', agent_deadline_ms=int(time.time()*1000)+900000)
             chat.save(job)
-        command = [shutil.which('openclaw') or 'openclaw', 'agent', '--agent', chat.AGENT,
-                   '--session-key', job.get('agent_session_key', 'moos-dashboard-'+job['conversation_id']),
-                   '--message', chat.compose_message(chat.PREFIX, message, job),
-                   '--thinking', 'off', '--timeout', '900', '--json']
-        for path in (output, error_output):
-            path.touch(mode=0o600, exist_ok=True)
-            path.chmod(0o600)
-        with output.open('w') as out, error_output.open('w') as err:
-            process = subprocess.Popen(command, cwd=chat.ROOT, stdin=subprocess.DEVNULL,
-                                       stdout=out, stderr=err, shell=False, start_new_session=True)
-            process.wait(timeout=920)
-        stdout = output.read_text(encoding='utf-8', errors='replace')
-        packet = parse_response(stdout)
-        job['native_completion'] = {key: packet.get(key) for key in ('incomplete','truncated','stop_reasons','token_budget')}
+        prompt = chat.compose_message(chat.PREFIX, message, job)
+        deadline = time.monotonic()+920
+        call_index = 0
+        while True:
+            remaining = max(1, int(deadline-time.monotonic()))
+            command = [shutil.which('openclaw') or 'openclaw', 'agent', '--agent', chat.AGENT,
+                       '--session-key', job.get('agent_session_key', 'moos-dashboard-'+job['conversation_id']),
+                       '--message', prompt,
+                       '--thinking', 'off', '--timeout', str(min(900, remaining)), '--json']
+            if call_index:
+                output = chat.job_path(job['job_id']).with_name(job['job_id']+'.followthrough1.stdout.log')
+                error_output = output.with_name(job['job_id']+'.followthrough1.stderr.log')
+            for path in (output, error_output):
+                path.touch(mode=0o600, exist_ok=True)
+                path.chmod(0o600)
+            packet = None
+            invocation = {'index':call_index, 'stdout_path':str(output), 'stderr_path':str(error_output),
+                          'status':'running', 'continuation':bool(call_index)}
+            job.setdefault('native_invocations', []).append(invocation)
+            with chat.MUTEX:
+                chat.save(job)
+            with output.open('w') as out, error_output.open('w') as err:
+                process = subprocess.Popen(command, cwd=chat.ROOT, stdin=subprocess.DEVNULL,
+                                           stdout=out, stderr=err, shell=False, start_new_session=True)
+                process.wait(timeout=max(1, deadline-time.monotonic()))
+            stdout = output.read_text(encoding='utf-8', errors='replace')
+            packet = parse_response(stdout)
+            completion = {key: packet.get(key) for key in ('incomplete','truncated','stop_reasons','token_budget')}
+            job['native_completion'] = completion
+            invocation.update(status='returned', returncode=process.returncode, completion=completion)
+            if (not job.get('native_agent_revision') or process.returncode != 0
+                    or packet.get('incomplete') or packet.get('question_failed') or not packet.get('reply')):
+                break
+            from chat_native_followthrough import decide, continuation_message
+            decision = decide(chat.ROOT, job, packet, prompt, rpc)
+            job.setdefault('followthrough_checks', []).append(decision)
+            if not decision['continue']:
+                break
+            if deadline-time.monotonic()<30:
+                job['followthrough_checks'][-1] = dict(decision, **{'continue':False,'reason':'time_budget_exhausted'})
+                break
+            # The same active, readonly scope and native session are retained.
+            # No MOOS request is dispatched or replayed by this worker.
+            job['followthrough_count']=1
+            job['followthrough_revision']='native_followthrough_v1'
+            prompt=continuation_message(chat.ROOT,job)
+            call_index+=1
         facts = summary(job['job_id'])
         if packet.get('truncated'):
             budget = packet.get('token_budget') or {}
