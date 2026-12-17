@@ -417,6 +417,7 @@ def handle_request(request):
         result.update(native_agent_revision='native_agent_v1', workflow_engine='native_agent_tool_loop',
                       skill_selection='agent_on_demand', multiple_skills_per_turn=True,
                       host_plan_dispatch=False, host_model_review=False,
-                      native_followthrough_revision='native_followthrough_v1',
-                      readonly_followthrough_limit=1)
+                      native_autonomy_revision='native_autonomy_v1',
+                      host_text_intent_routing=False, host_automatic_continuation=False,
+                      eager_status_snapshot=False, readonly_followthrough_limit=0)
     return result

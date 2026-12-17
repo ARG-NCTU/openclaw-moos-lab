@@ -1,99 +1,47 @@
 """Native Agent integration. No host-generated plans, model reviewer or action dispatcher.
 
 The Agent owns tool choice and sequencing. This module only supplies compact context,
-explicit negative limits for the controlled API and passive receipt observations.
+structured permission ceilings for the controlled API and passive receipt observations.
 It is not an OS sandbox and does not add MOOS capabilities.
 """
 import hashlib
 import json
 from pathlib import Path
 import re
-import unicodedata
 
 REVISION = 'native_agent_v1'
 SESSION_PREFIX = 'moos-native-v1-'
 
 
 def classify(message, requested='auto'):
+    """Compatibility entry point. Validate input and apply only a structured ceiling."""
     from chat_action_scope import REVISION as SCOPE_REVISION, MODES
     if not isinstance(message, str) or not message.strip():
         raise ValueError('缺少本輪使用者原文')
-    if requested not in MODES:
+    if not isinstance(requested, str) or requested not in MODES:
         raise ValueError('execution_scope 不支援')
-    raw = unicodedata.normalize('NFKC', message).casefold().replace('’', "'")
-    text = re.sub(r'\s+', '', raw)
-    # These rules only tighten explicit limits, never select tools or grant an operation.
-    # In particular, a local "先唯讀檢查" is not a whole-turn readonly limit.
-    hit = lambda p: re.search(p, text, re.I) is not None
-    whole = r'(?:^|[。；;])(?:請)?(?:本輪|本次|這次)?'
-    mode = 'existing_policy'
-    if hit(r'(?:本輪|本次|這次)(?:只|僅)(?:允許)?(?:唯讀|讀取|查詢)|(?:只|僅)允許讀取|(?:本輪|本次|這次)(?:為|是)?唯讀') or re.search(r'^\s*(?:read[- ]only(?:\s+(?:only|request))?\s*[:：.]|(?:this (?:turn|request) is|only perform) read[- ]only)', raw):
-        mode = 'read_only'
-    elif hit(whole+r'(?:只|僅)(?:做|為|允許)?(?:預覽|規劃)') or re.search(r'^\s*(?:please\s+)?(?:only\s+(?:preview|plan)|preview\s+only)\b',raw):
-        mode = 'preview_only'
-    elif hit(whole+r'(?:只|僅)(?:允許)?建立(?:新的|新|一個|這個|該|多船|單船|三船|四船|編隊|航點)*(?:任務|版本)') or re.search(r'^\s*(?:please\s+)?(?:only\s+create|create\s+only)\b',raw):
-        mode = 'create_only'
-    # The API ceiling is independent of wording; it never widens a text restriction.
-    if requested in {'read_only','preview_only'}:
-        mode = requested
-    elif requested == 'create_only' and mode == 'existing_policy':
-        mode = 'create_only'
-    neg = r'(?:不要|不得|禁止|不允許|不准|不需|請勿|勿|(?:do not|don\x27t|never)\s*)'
-    neg_compact = neg.replace('do not', 'donot')
-    forbidden = set()
-    from chat_action_scope import CREATE_ACTIONS, START_ACTIONS, SELECT_ACTIONS, PARAMETER_ACTIONS, VIEWER_ACTIONS
-    # Clause boundaries keep "不要啟動Viewer" from disabling simulation starts.
-    clauses = re.split(r'[，,。；;\n]', raw)
-    for clause in clauses:
-        c = re.sub(r'\s+', '', clause)
-        if not re.search(neg_compact, c):
-            continue
-        if re.search(neg_compact+r'(?:建立|產生|create)', c):
-            forbidden.update(CREATE_ACTIONS)
-        if re.search(neg_compact+r'(?:切換|選擇|選用|switch|select)', c):
-            forbidden.update(SELECT_ACTIONS)
-        if re.search(neg_compact+r'(?:修改|調整|變更|change|modify)(?:任何|全域|目前|當前)?(?:參數|parameters)', c):
-            forbidden.update(PARAMETER_ACTIONS)
-        viewer = re.search(neg_compact+r'(?:重新啟動|重啟|啟動|開始|停止|關閉|操作|修改|start|launch|restart|stop|change)(?:原生|the)?viewer', c)
-        if viewer:
-            verb = viewer.group(0)
-            if re.search(r'重啟|重新啟動|restart', verb): forbidden.add('viewer_restart')
-            elif re.search(r'停止|關閉|stop', verb): forbidden.add('viewer_stop')
-            elif re.search(r'啟動|開始|start|launch', verb): forbidden.add('viewer_start')
-            else: forbidden.update(VIEWER_ACTIONS)
-        # Match only an unqualified/runtime-object prohibition; no Viewer false positive.
-        if re.search(neg_compact+r'(?:直接|自動|再|重新)?(?:啟動|開始|執行|start|run|launch)(?:(?:任何|新的|新)?(?:實驗|模擬|任務|工作|experiments?|simulations?|missions?|anything))?(?=$|[！!？?])', c):
-            forbidden.update(START_ACTIONS)
-    ids = {}
-    for key in ('mission_id','fleet_id'):
-        matches = re.findall(r'(?<![a-z0-9_])'+key+r'\s*[`"\x27]?\s*[:=：]\s*[`"\x27]?([a-z][a-z0-9_]{2,47})(?![a-z0-9_])', raw)
-        ids[key] = sorted(set(matches))
-    return {'revision': SCOPE_REVISION, 'native_agent_revision': REVISION, 'mode': mode,
-            'restrictions': {}, 'forbidden_actions': sorted(forbidden),
-            'expected_mission_id': ids['mission_id'][0] if len(ids['mission_id']) == 1 else None,
-            'expected_fleet_id': ids['fleet_id'][0] if len(ids['fleet_id']) == 1 else None,
+    return {'revision': SCOPE_REVISION, 'native_agent_revision': REVISION,
+            'native_autonomy_revision': 'native_autonomy_v1',
+            'mode': 'existing_policy' if requested == 'auto' else requested,
+            'restrictions': {}, 'forbidden_actions': [],
+            'expected_mission_id': None, 'expected_fleet_id': None,
             'ambiguous_identity': False, 'message_sha256': hashlib.sha256(message.encode()).hexdigest()}
 
 
 def guide(job):
-    scope = job.get('action_scope') or {}
-    limits = {k: scope.get(k) for k in ('mode','forbidden_actions','expected_mission_id','expected_fleet_id')}
-    return ('\n【原生 Agent 模式】\n'
-            '由你理解使用者原文，自行選擇工具、按需讀取一個或多個 Skills，並依工具結果決定下一步。'
-            'Skills 是工作指引，並非獨立 Agent；沒有每輪只能用一個模組的限制。'
-            '讀取既有工作指引是已允許的內部唯讀步驟，不需再次徵求使用者准許。'
-            '使用者不必指定模組。檢查、建立、讀回、啟動可在同輪串接，但須符合使用者授權。'
-            '一般聊天直接回答；缺少必要資訊才用原生問題工具或普通文字追問。'
-            '已要求且資料完整的操作，請實際呼叫工具，勿以「我先讀取」或預備文字當成任務結果。'
-            '工具參數仍用工具規定的 JSON；不必輸出主機用的 JSON 計畫或送交另一個模型核准。'
-            '新任務的純預覽可使用 fleet_preview，不需先建立；建立後用成功回執中的 ID、版本或 fleet_dir 讀回。'
-            '不要把歷史設定當成新計畫，也不要自行換成範例。'
-            '只建立用 create/fleet_create；收到啟動授權後才用對應的啟動工具。'
-            '沿用既有受控入口、欄位驗證、程序鎖、request_id 和冪等規則，不繞過錯誤。'
-            '本輪 request_id 以 '+job['job_id']+' 加步驟後綴；不同操作用不同後綴。'
-            '多船啟動若禁止啟動 Viewer，請明確使用 viewer=false；單船現有啟動入口會自動操作 Viewer，遇到衝突須說明限制。'
-            '未知結果或逾時先查狀態，不能盲目重送修改。回報已做、未做及真實回執，保留自然語言對話。'
-            '\n本輪受控入口的額外限制：'+json.dumps(limits,ensure_ascii=False)+'\n')
+    mode = (job.get('action_scope') or {}).get('mode')
+    return ('\n【對話與工具使用】\n'
+            '直接理解使用者的目的、限制及上下文，由你決定直接回答、追問、讀取哪些 Skills，或使用哪些工具和順序。'
+            '可以用普通文字追問，也可以使用已提供的原生問題工具。缺少重要資訊或操作授權時才釐清；內部讀取指引不需請示。'
+            '引用、假設、否定、討論和歷史紀錄不構成操作授權。使用者明確要求或委託執行，且條件充分時，才可做相應的狀態變更。'
+            '授權可以用自然語言及跨輪回答表達，不需要特定用詞。回覆前根據工具回執核對識別、航點、方向、單位、速度及終止條件；'
+            '若不符，判斷是否能在同一輪安全修正唯讀請求，或如實回報／追問。工具返回 ok 不等同規格正確，也不等同任務完成。'
+            '需要當下狀態時自行查詢；歷史回執只提供資料。確定要執行時使用既有受控工具，遵守欄位校驗、資源鎖與執行前檢查。'
+            '預覽、建立、啟動與完成是不同結果；預覽不需寫入。注意 API 操作可能同時啟動 Viewer 等副作用。'
+            '未知結果先查狀態，不重送修改。不要透過 shell 直接改設定、啟動程序或改識別碼來繞過受控工具。'
+            '需要呼叫工具時提供工具所需的結構化參數，不必向主機輸出額外的計畫。'
+            '\n本輪 request_id 前綴：'+job['job_id']+'；各步驟使用不同後綴。'
+            '\n後端結構化權限上限：'+str(mode)+'。這是上限，不是授權；仍須遵守使用者原意。\n')
 
 
 def session_key(job):
@@ -143,6 +91,3 @@ def observe(root,job):
         'receipts':[{'action':r['request']['action'],'request_id':r.get('request_id'),
                      'ok':r['result'].get('ok'),'observed_at':r.get('observed_at')} for r in primitives],
         'task_completion_verified':False,'automatic_replay':False}
-    if not primitives and job.get('status')=='complete' and re.search(r'我(?:先|將|會)|讓我|\bI will\b|\bI\x27ll\b|\blet me\b', str(job.get('reply') or ''), re.I):
-        text='本輪未記錄 Action Router 操作回執；聊天已結束不等於任務已執行。其他工具須查看各自結果。'
-        job['notice']='\n'.join(dict.fromkeys(x for x in (job.get('notice'),text) if x))
