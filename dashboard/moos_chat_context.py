@@ -319,8 +319,12 @@ _compose_without_mission_guide = compose_message
 
 def compose_message(prefix, message, job):
     from moos_chat_tool import guide
+    module_guide = guide(job["job_id"])
+    if (job.get('action_scope') or {}).get('native_agent_revision'):
+        from chat_native_agent import read_tool_index
+        module_guide += read_tool_index(ROOT, job["job_id"])
     return _compose_without_mission_guide(
-        prefix + "\n" + guide(job["job_id"]),
+        prefix + "\n" + module_guide,
         message,
         job,
     )

@@ -134,6 +134,24 @@ def public(job):
         result["notice"] = "\n".join(dict.fromkeys(
             text for text in (result.get("notice"), reminder) if isinstance(text, str) and text
         ))
+    # Display structured observations separately from claims in the model reply.
+    scope = job.get("action_scope") or {}
+    observation = job.get("operation_result") or {}
+    if (job.get("status") == "complete" and scope.get("native_read_receipts_revision")
+            and scope.get("mode") in {"read_only", "preview_only"}
+            and observation.get("kind") == "receipt_observation"):
+        rows = observation.get("receipts") or []
+        if rows:
+            ops = ", ".join(dict.fromkeys(
+                r["action"] + ("（工具回報成功）" if r.get("ok") is True else "（工具未回報成功）")
+                for r in rows
+            ))
+            receipt_note = "本輪可核對的操作回執：" + ops + "。回執只證明上述呼叫的結果，未核對是否符合需求。"
+        else:
+            receipt_note = "本輪沒有 MOOS 受控操作回執；文字回覆未驗證有執行查詢或預覽。"
+        result["notice"] = "\n".join(dict.fromkeys(
+            t for t in (result.get("notice"), receipt_note) if isinstance(t, str) and t
+        ))
     if job.get("status") in {"queued", "running"}:
         try:
             from chat_bridge import summary
@@ -414,7 +432,11 @@ _handle_before_native = handle_request
 def handle_request(request):
     result = _handle_before_native(request)
     if isinstance(request, dict) and request.get('op') == 'health' and result.get('ok'):
+        from chat_native_agent import READ_INDEX_REVISION, READ_RECEIPTS_REVISION, READ_BUNDLE_REVISION
         result.update(native_agent_revision='native_agent_v1', workflow_engine='native_agent_tool_loop',
+                      native_read_index_revision=READ_INDEX_REVISION,
+                      native_read_receipts_revision=READ_RECEIPTS_REVISION,
+                      native_read_bundle_revision=READ_BUNDLE_REVISION,
                       skill_selection='agent_on_demand', multiple_skills_per_turn=True,
                       host_plan_dispatch=False, host_model_review=False,
                       native_autonomy_revision='native_autonomy_v1',

@@ -38,6 +38,7 @@ TOOL_ACTIONS = {
     'start': ('validate_parameters', 'select_mission', 'experiment_start'),
     'run': ('validate_parameters', 'create_mission', 'select_mission', 'experiment_start'),
     'viewer_status': ('viewer_status',), 'viewer_start': ('viewer_start',),
+    'fleet_status_then_preview': ('fleet_status', 'fleet_preview'),
     'fleet_preview': ('fleet_preview',), 'fleet_get': ('fleet_get',),
     'fleet_list': ('fleet_list',), 'fleet_status': ('fleet_status',),
     'fleet_create': ('fleet_create',), 'fleet_start': ('fleet_start',),

@@ -72,6 +72,7 @@ FIELDS = {
     "fleet_status": set(),
     "fleet_get": {"fleet_dir"},
     "fleet_preview": {"plan"},
+    "fleet_status_then_preview": {"plan"},
     "fleet_create": {"plan"},
     "fleet_run": {"plan", "timeout", "viewer"},
     "fleet_start": {"fleet_dir", "timeout", "viewer"},
@@ -260,7 +261,11 @@ def validate(request):
                 "parameters 必須為有限數值的 object"
             )
 
-    if op in {"fleet_preview", "fleet_create", "fleet_run"}:
+    if op == "fleet_status_then_preview":
+        rid = request.get("request_id")
+        if not isinstance(rid, str) or not re.fullmatch(r"[a-f0-9]{32}-[A-Za-z0-9_-]{1,12}", rid):
+            raise ValueError("fleet_status_then_preview 須使用本輪 32 位 turn ID 加短後綴")
+    if op in {"fleet_preview", "fleet_create", "fleet_run", "fleet_status_then_preview"}:
         from fleet_catalog import normalize
         normalize(request.get("plan"))
     if op in {"fleet_get", "fleet_start"}:
@@ -444,6 +449,33 @@ def write(path, value):
         Path(name).unlink(missing_ok=True)
 
 
+def _fleet_status_then_preview(request):
+    """Run only the two registered read actions; the router records each independently."""
+    rid = request["request_id"]
+    status = call({"action": "fleet_status"}, rid + "-status")
+    state = status.get("data")
+    state = state if isinstance(state, dict) else {}
+    job = state.get("job")
+    job = job if isinstance(job, dict) else {}
+    # Avoid returning historical logs and the old fleet plan to the model.
+    status_step = {k: status[k] for k in
+                   ("ok", "request_id", "action", "started_at", "ended_at",
+                    "error", "error_code", "evidence_journal_error") if k in status}
+    status_step["data"] = {k: state[k] for k in
+                           ("status", "active", "checked_at") if k in state}
+    status_step["data"]["job"] = {k: job[k] for k in
+                                  ("job_id", "fleet_id", "status", "boat_count") if k in job}
+    result = {"ok": False, "request_id": rid, "status": status_step, "preview": None}
+    if status.get("ok") is not True:
+        return {**result, "failed_step": "fleet_status",
+                "error": status.get("error") or "查詢失敗，未呼叫預覽"}
+    preview = call({"action": "fleet_preview", "plan": request["plan"]}, rid + "-preview")
+    result.update(ok=preview.get("ok") is True, preview=preview)
+    if not result["ok"]:
+        result.update(failed_step="fleet_preview", error=preview.get("error") or "預覽失敗")
+    return result
+
+
 def _run_existing(request):
     op = validate(request)
     if op == 'optimization_status':
@@ -467,6 +499,8 @@ def _run_existing(request):
             "writes_through": "action_router.route",
         }
 
+    if op == "fleet_status_then_preview":
+        return _fleet_status_then_preview(request)
     if op in {"fleet_preview", "fleet_get"}:
         return call({"action": op, **{key: request[key] for key in FIELDS[op]}}, request.get("request_id"))
     if op in READ:

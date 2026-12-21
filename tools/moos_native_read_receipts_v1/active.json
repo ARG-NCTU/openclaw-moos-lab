@@ -1,0 +1,18 @@
+{
+  "revision": "moos_native_read_receipts_v1",
+  "status": "installed",
+  "baseline_variant": "semantic_guidance_v1_read_index",
+  "backup": "/home/arg-4090/openclaw-moos-lab/backups/moos_native_read_receipts_v1_20261221_132806_5d90e768",
+  "changes": {
+    "dashboard/chat_service.py": {
+      "before": "a7f96af56d90e25fab01a5300f315566165bbcdc0faca74d5496b884a21013de",
+      "after": "1d1921f91fe50a00beae00c6f28fd21998e8205f71603e89c329d4eb6bda72e5",
+      "mode": 436
+    },
+    "dashboard/chat_native_agent.py": {
+      "before": "b5003067c7817000098f4a9cea903c5bec513aca1b40675c9d9892f54fb6f9e7",
+      "after": "3124b8f72eba2894105bc9e55f1ac79511b4a594d3b4a7a9d011bb3b486698d2",
+      "mode": 420
+    }
+  }
+}

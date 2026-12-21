@@ -8,9 +8,13 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import shlex
 
 REVISION = 'native_agent_v1'
 SESSION_PREFIX = 'moos-native-v1-'
+READ_INDEX_REVISION = 'native_read_index_v1'
+READ_RECEIPTS_REVISION = 'native_read_receipts_v1'
+READ_BUNDLE_REVISION = 'native_read_bundle_v1'
 
 
 def classify(message, requested='auto'):
@@ -22,6 +26,8 @@ def classify(message, requested='auto'):
         raise ValueError('execution_scope 不支援')
     return {'revision': SCOPE_REVISION, 'native_agent_revision': REVISION,
             'native_autonomy_revision': 'native_autonomy_v1',
+            'native_read_index_revision': READ_INDEX_REVISION,
+            'native_read_receipts_revision': READ_RECEIPTS_REVISION,
             'mode': 'existing_policy' if requested == 'auto' else requested,
             'restrictions': {}, 'forbidden_actions': [],
             'expected_mission_id': None, 'expected_fleet_id': None,
@@ -42,6 +48,39 @@ def guide(job):
             '需要呼叫工具時提供工具所需的結構化參數，不必向主機輸出額外的計畫。'
             '\n本輪 request_id 前綴：'+job['job_id']+'；各步驟使用不同後綴。'
             '\n後端結構化權限上限：'+str(mode)+'。這是上限，不是授權；仍須遵守使用者原意。\n')
+
+
+def read_tool_index(root, turn_id):
+    """Unconditional reference data for native turns; never dispatches a tool."""
+    entry = shlex.join(['python3', str(Path(root) / 'dashboard/moos_chat_tool.py')])
+    status = json.dumps({'op':'fleet_status', 'request_id':turn_id+'-status'})
+    return (
+        '\n【常用唯讀工具：可直接呼叫】\n'
+        '本節列出的唯讀操作已附必要欄位；可直接使用，無須先 skill_read。其他操作仍可按需查專門指引。\n'
+        f'以現有 exec 呼叫 {entry}，傳入一個 JSON object 作為參數。\n'
+        f'查目前的多船工作：{entry} {shlex.quote(status)}\n'
+        'fleet_status 不接受 fleet_id；由回執判斷目前運作的任務，別把新計畫 ID 當成已有工作。\n'
+        '預覽新計畫：op=fleet_preview，request_id=' + turn_id + '-preview，plan 為 JSON object。\n'
+        'plan 包含 fleet_id、warp，以及 triangle 或 boats 二擇一。'
+        'triangle 欄位：count（整數）、names（名稱陣列）、origin [x,y]、spacing [dx,dy]、'
+        'width、height、speed、return_speed。'
+        'origin 是第一艘船的起點；spacing 是下一艘起點減去前一艘起點的 [dx,dy]。'
+        '第 i 艘起點（i 從 0 起）= origin + i × spacing。width/height 則是個別船的航線寬/高，不能填入 spacing。'
+        '起點沒有固定間距時，用 boats 逐船指定。座標和寬高以公尺表示，x 東、y 北，height 為向南的正深度；速度用 m/s。'
+        '另一種格式 boats 是物件陣列；每船含 name、start [x,y]、waypoints [[x,y],...]、'
+        'return_point [x,y]、speed、return_speed。要閉合時依需求把閉合航點列在末端；return_point 是返航目標。'
+        '參數依當輪需求填寫，預覽不建立、不啟動。\n'
+        '若同一請求需要先查現況再預覽新計畫，可一次呼叫 op=fleet_status_then_preview，'
+        '帶本輪 request_id（如 ' + turn_id + '-bundle）及相同的 plan。'
+        '工具會先查 fleet_status，成功才執行 fleet_preview；依 status 與 preview 兩段回執分別回報。'
+        '單純查詢或單純預覽仍用各自原有工具。\n'
+        '要求實際查詢或預覽且資料足夠時，在本輪呼叫合適工具並核對回執，再用使用者的語言交付結果。'
+        '複合請求只完成第一步時，若資料足夠就繼續呼叫其餘所需的唯讀工具；查到上一個任務不會完成新計畫的預覽。'
+        '只能用本輪工具實際回傳且 request_id 對得上的回執宣稱已執行；歷史任務、範例或自己推算的航點不是本輪預覽回執。'
+        '比對回執的各船起點、航點及速度，發現可直接修正的唯讀參數錯誤時，先在同一回合以新的 request_id 呼叫正確參數，再報告結果。'
+        '若最後仍無回執或結果不符，明說哪一步未完成，不能宣稱已預覽成功；有必要缺欄位才追問。'
+        '此索引不指定本輪要做什麼，純討論可直接回答。\n'
+    )
 
 
 def session_key(job):
