@@ -13,6 +13,7 @@ BASE = ROOT / 'missions/generated_fleets'
 COLORS = ['yellow', 'cyan', 'magenta', 'orange', 'green', 'red', 'white', 'dodger_blue']
 NAMES = ['alpha', 'bravo', 'charlie', 'delta', 'echo', 'foxtrot', 'golf', 'hotel']
 MAX_PLAN_BOATS = 64
+GEOMETRY_REVISION = 'structured_geometry_v1'
 
 
 def only(doc, allowed, label):
@@ -32,14 +33,28 @@ def normalize(plan):
     raw = plan.get('boats')
     if 'triangle' in plan:
         shape = plan['triangle']
-        only(shape, {'count', 'origin', 'spacing', 'width', 'height', 'speed', 'return_speed', 'names'}, 'triangle')
-        count = shape.get('count')
-        if type(count) is not int or not 1 <= count <= MAX_PLAN_BOATS:
-            raise ValueError(f'count 必須是 1 至 {MAX_PLAN_BOATS} 的整數；此為目前對話入口資源上限')
-        origin = module.point(shape.get('origin', [0, -20]), 'triangle.origin')
-        spacing = module.point(shape.get('spacing', [200, 0]), 'triangle.spacing')
-        if count > 1 and spacing == [0, 0]:
-            raise ValueError('多船三角形範例的起點間距不可為零')
+        only(shape, {'count', 'origin', 'spacing', 'width', 'height', 'speed', 'return_speed', 'names', 'starts'}, 'triangle')
+        if 'starts' in shape:
+            if 'origin' in shape or 'spacing' in shape:
+                raise ValueError('triangle.starts 與 origin/spacing 不可混用；請保留逐船起點或選擇原點加間隔')
+            values = shape['starts']
+            if not isinstance(values, list) or not 1 <= len(values) <= MAX_PLAN_BOATS:
+                raise ValueError(f'triangle.starts 必須有 1 至 {MAX_PLAN_BOATS} 個起點')
+            count = shape.get('count', len(values))
+            if type(count) is not int or count != len(values):
+                raise ValueError('triangle.count 必須為整數並等於 starts 的長度；也可省略 count')
+            starts = [module.point(point, f'triangle.starts[{i}]') for i, point in enumerate(values)]
+            if len({tuple(point) for point in starts}) != len(starts):
+                raise ValueError('triangle.starts 不可包含重複起點')
+        else:
+            count = shape.get('count')
+            if type(count) is not int or not 1 <= count <= MAX_PLAN_BOATS:
+                raise ValueError(f'count 必須是 1 至 {MAX_PLAN_BOATS} 的整數；此為目前對話入口資源上限')
+            origin = module.point(shape.get('origin', [0, -20]), 'triangle.origin')
+            spacing = module.point(shape.get('spacing', [200, 0]), 'triangle.spacing')
+            if count > 1 and spacing == [0, 0]:
+                raise ValueError('多船三角形範例的起點間距不可為零')
+            starts = [[origin[k] + spacing[k] * i for k in (0, 1)] for i in range(count)]
         width = module.number(shape.get('width', 80), 'triangle.width', .1, 50000)
         height = module.number(shape.get('height', 60), 'triangle.height', .1, 50000)
         names = shape.get('names')
@@ -47,7 +62,7 @@ def normalize(plan):
             raise ValueError('names 的長度必須等於 count')
         raw = []
         for i in range(count):
-            x, y = [origin[k] + spacing[k] * i for k in (0, 1)]
+            x, y = starts[i]
             name = names[i] if names is not None else (NAMES[i] if i < len(NAMES) else f'vessel_{i+1:03}')
             raw.append({'name': name, 'start': [x, y],
                         'waypoints': [[x, y], [x+width, y], [x+width/2, y-height], [x, y]],
@@ -75,7 +90,7 @@ def normalize(plan):
 
 
 def describe(doc):
-    return {'fleet_id': doc['fleet_id'], 'boat_count': len(doc['boats']), 'warp': doc['warp'],
+    return {'geometry_revision': GEOMETRY_REVISION, 'fleet_id': doc['fleet_id'], 'boat_count': len(doc['boats']), 'warp': doc['warp'],
             'coordinate_units': 'meters in the mission local frame', 'defaults':
                 {'speed_mps': 1.2, 'return_speed_mps': 2.0, 'triangle_width_m': 80, 'triangle_height_m': 60},
             'boats': [{key: b[key] for key in ('name', 'start', 'waypoints', 'return_point', 'speed', 'return_speed', 'heading', 'color')}

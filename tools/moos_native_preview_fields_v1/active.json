@@ -1,0 +1,23 @@
+{
+  "revision": "moos_native_preview_fields_v1",
+  "status": "installed",
+  "baseline_variant": "semantic_guidance_v1_read_bundle",
+  "backup": "/home/arg-4090/openclaw-moos-lab/backups/moos_native_preview_fields_v1_20261221_135838_bbf0f56d",
+  "changes": {
+    "dashboard/chat_action_scope.py": {
+      "before": "7c4a6b437ac4a1c0b23054069ca204f2926e80b56a810420763df0abd8db42fa",
+      "after": "0b59087ac8a7e9cd7e327094b33a6a26d1525dbb50b4d8a39574b541b340d8f2",
+      "mode": 420
+    },
+    "dashboard/chat_native_agent.py": {
+      "before": "8aa2935077e08824c286cbb2adf1b25d832d3e572b0ccf3ec9a681e0338c8a9d",
+      "after": "00ab1981b8d078288808a690a38c06f9eed84327e9234b40855070b879d14ee5",
+      "mode": 420
+    },
+    "dashboard/chat_service.py": {
+      "before": "ea649cebfbedf90a653a9aa668b9d399f848721add88038b2ae51f42a3f8c93e",
+      "after": "3f3eee1cea32be1250f9805befda5102a3d0346573a326d2e6d0c97039a88abc",
+      "mode": 436
+    }
+  }
+}

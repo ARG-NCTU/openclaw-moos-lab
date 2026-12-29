@@ -1,0 +1,28 @@
+{
+  "revision": "moos_structured_geometry_v1",
+  "status": "installed",
+  "baseline_variant": "current_uploaded_source",
+  "backup": "/home/arg-4090/openclaw-moos-lab/backups/moos_structured_geometry_v1_20261229_180525_52559a83",
+  "changes": {
+    "dashboard/chat_native_agent.py": {
+      "before": "cbc0fb3d6bc598894346f23402219a6feafe583706eba910b6543d05cc7a01eb",
+      "after": "083fe7d5d0286ffa0d2797f748b7620e2bb98aff43137dc809e57a1c0793a8f7",
+      "mode": 420
+    },
+    "dashboard/chat_service.py": {
+      "before": "defeed318d714590cb9ee3360dcd2778ae257a79cae2206a550c6590f6c4998d",
+      "after": "b18001eb46f0979080939f645c9e1625ff9fd0208c4d8af13d5ff8e31cbd0a82",
+      "mode": 436
+    },
+    "dashboard/fleet_catalog.py": {
+      "before": "99cadce89c215c143d727868f608d1d9d652b0c7e31c13c3565242f74b30aab5",
+      "after": "2094299965a733e6a4c3f02a0793e4db2f2d1e05ad00f0d65261a6e2e2dc4cbf",
+      "mode": 420
+    },
+    "openclaw-skill/moos-mission-planner/SKILL.md": {
+      "before": "9e63f90312091c10b87691e3d02fe182191906a97d9829a9b45a6859ab0dba3a",
+      "after": "e343b5f448c737bf174405a5e0007a7df6aae2cff9f5c1cb0b0180c338521ba2",
+      "mode": 420
+    }
+  }
+}

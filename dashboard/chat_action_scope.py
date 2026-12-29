@@ -258,6 +258,39 @@ def _check(policy, request, actions):
                 raise ValueError('chat_scope_denied：建立的 fleet_id 與本輪指定值不符')
 
 
+def _require_native_preview_speeds(root, request):
+    """Check declared fields, not the natural-language intent or expected values."""
+    rid = request.get('request_id')
+    match = TURN.fullmatch(rid) if isinstance(rid, str) else None
+    if not match:
+        return
+    path = _directory(root) / (match[1] + '.json')
+    if not path.is_file():
+        return
+    scope = _load(path)
+    if not scope.get('native_preview_fields_revision'):
+        return
+    plan = request.get('plan')
+    if not isinstance(plan, dict):
+        return  # The existing schema validator handles malformed plans.
+    triangle, boats = plan.get('triangle'), plan.get('boats')
+    if isinstance(triangle, dict) and 'boats' not in plan:
+        fields = [('plan.triangle', triangle)]
+    elif isinstance(boats, list) and 'triangle' not in plan:
+        fields = [(f'plan.boats[{i}]', boat) for i, boat in enumerate(boats)
+                  if isinstance(boat, dict)]
+    else:
+        return
+    missing = [f'{path}.{key}' for path, entry in fields
+               for key in ('speed', 'return_speed') if key not in entry]
+    if missing:
+        detail = ', '.join(missing[:8])
+        if len(missing) > 8:
+            detail += f'（共 {len(missing)} 個）'
+        raise ValueError('原生 Agent 預覽缺少明確速度欄位：' + detail +
+                         '。請按使用者規格補齊；本次未預覽，也未套用預設值。')
+
+
 def enforce_action(root, request):
     if not isinstance(request, dict):
         return
@@ -265,6 +298,8 @@ def enforce_action(root, request):
     if enforce_semantic(root, request, 'action'):
         return
     action = request.get('action')
+    if action == 'fleet_preview':
+        _require_native_preview_speeds(root, request)
     from chat_task_guidance import check_request
     check_request(root, request, action)
     # Reads also enforce explicit mission selection for create-only read-back.
@@ -292,6 +327,8 @@ def enforce_tool(root, request):
         return
     op = request.get('op', 'describe')
     actions = TOOL_ACTIONS.get(op)
+    if op in {'fleet_preview', 'fleet_status_then_preview'}:
+        _require_native_preview_speeds(root, request)
     if actions is None:
         raise ValueError('不支援的工具操作')
     from chat_task_guidance import check_request

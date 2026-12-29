@@ -23,7 +23,7 @@ action=`get_mission`，選填 mission_id；回報原始回執，不直接編輯�
 
 1. 判斷是單船或 fleet，以及只預覽、建立、切換或要啟動。
 2. 「之前那組」先列出版本，再用 fleet_get 讀取實際 fleet_dir；不要猜路徑。
-3. 先規劃多船用 fleet_preview；回傳 ok=true 才稱「預覽驗證完成」。
+3. 先規劃多船用 fleet_preview；回傳 ok=true 後，仍須核對每艘船與使用者原始規格相符，才稱「需求核對完成」。
 4. 建立版本用 fleet_create，保留回傳的完整 fleet_dir；建立不代表已選擇或已啟動。
 5. 修改設定時建立新版本，保留原版本與執行快照。
 
@@ -38,3 +38,14 @@ action=`get_mission`，選填 mission_id；回報原始回執，不直接編輯�
 - 船數欄位在 fleet plan，不在單船 parameters。介面上限與實測船數分開敘述。
 - 幾何沒指定時可提出既有範例並明說設定；不自行增加船隻或啟動工作。
 - 此系統現階段的多船是獨立 waypoint 航行，沒有自動船間避碰或協同。
+
+## 逐船起點的三角形（structured_geometry_v1）
+
+使用者逐艘指定起點且要求向東底邊、南側置中頂點的閉合三角形時，優先直接傳
+`plan.triangle.starts`（座標陣列）與相同順序的 `names`，加上 `width`、`height`、`speed`、`return_speed`。
+`starts` 決定船數，省略 `count` 即可。起點逐一照使用者原文，不換算成 spacing，不手算航點。
+後端以每船起點展開頂點、閉合到自己的起點，並設該起點為返航點。
+`starts` 不得與 `origin` 或 `spacing` 同時傳入；既有原點＋間隔格式與自訂 boats 格式仍有效。
+`speed` 與 `return_speed` 為 m/s；width/height 為公尺。其他形狀、方向或不同返航點改用 boats。
+工具成功只表示格式合法，不證明符合原始需求；須核對船名、起點、尺寸、速度、返航與閉合。
+建立任務仍需既有授權，預覽不代表已建立或啟動。不要在純預覽時使用 fleet_create 或 fleet_run。

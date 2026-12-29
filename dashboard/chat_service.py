@@ -432,11 +432,14 @@ _handle_before_native = handle_request
 def handle_request(request):
     result = _handle_before_native(request)
     if isinstance(request, dict) and request.get('op') == 'health' and result.get('ok'):
-        from chat_native_agent import READ_INDEX_REVISION, READ_RECEIPTS_REVISION, READ_BUNDLE_REVISION
+        from chat_native_agent import READ_INDEX_REVISION, READ_RECEIPTS_REVISION, READ_BUNDLE_REVISION, PREVIEW_FIELDS_REVISION, EXPLICIT_STARTS_REVISION, STRUCTURED_GEOMETRY_REVISION
         result.update(native_agent_revision='native_agent_v1', workflow_engine='native_agent_tool_loop',
                       native_read_index_revision=READ_INDEX_REVISION,
                       native_read_receipts_revision=READ_RECEIPTS_REVISION,
                       native_read_bundle_revision=READ_BUNDLE_REVISION,
+                      native_preview_fields_revision=PREVIEW_FIELDS_REVISION,
+                      native_explicit_starts_revision=EXPLICIT_STARTS_REVISION,
+                      structured_geometry_revision=STRUCTURED_GEOMETRY_REVISION,
                       skill_selection='agent_on_demand', multiple_skills_per_turn=True,
                       host_plan_dispatch=False, host_model_review=False,
                       native_autonomy_revision='native_autonomy_v1',
